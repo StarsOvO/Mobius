@@ -1249,7 +1249,34 @@ static bool load_modules_only(void) {
   return true;
 }
 
+/* NekoZygisk: processes the entire system depends on for shared storage must
+ * never run zygisk module callbacks. The FUSE daemon lives inside the
+ * MediaProvider app process; a single misbehaving module callback there
+ * (observed: a FuseHide-style module jumping through its own trampoline)
+ * SIGSEGVs the daemon, crash-loops it, and takes down internal storage for
+ * the whole device. Modules loaded through the CSOLoader stealth mapping are
+ * especially fragile in that process, so skip them entirely.
+ */
+static bool process_is_protected(const char *process) {
+  static const char *const protected_processes[] = {
+      "com.android.providers.media.module",
+      "com.google.android.providers.media.module",
+  };
+  if (!process) return false;
+
+  for (size_t i = 0; i < sizeof(protected_processes) / sizeof(protected_processes[0]); i++) {
+    if (strcmp(process, protected_processes[i]) == 0) return true;
+  }
+
+  return false;
+}
+
 static void rz_run_modules_pre(struct zygisk_context *ctx) {
+  if (FLAG_GET(ctx, APP_SPECIALIZE) && process_is_protected(ctx->process)) {
+    LOGD("Skipping zygisk modules for protected process [%s]", ctx->process);
+    return;
+  }
+
   for (size_t i = 0; i < zygisk_module_length; i++) {
     rz_module_call_on_load(&zygisk_modules[i], ctx->env);
 
@@ -1260,6 +1287,11 @@ static void rz_run_modules_pre(struct zygisk_context *ctx) {
 
 static void rz_run_modules_post(struct zygisk_context *ctx) {
   FLAG_SET(ctx, POST_SPECIALIZE);
+
+  if (FLAG_GET(ctx, APP_SPECIALIZE) && process_is_protected(ctx->process)) {
+    LOGD("Skipping post-specialize for protected process [%s]", ctx->process);
+    return;
+  }
 
   size_t modules_unloaded = 0;
   for (size_t i = 0; i < zygisk_module_length; i++) {
