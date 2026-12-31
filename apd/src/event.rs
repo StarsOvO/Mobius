@@ -208,6 +208,11 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
 
     run_stage("post-mount", superkey.clone(), true);
 
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::post_fs_data(safe_mode) {
+        warn!("FolkZygisk startup skipped/failed: {e:#}");
+    }
+
     env::set_current_dir("/").with_context(|| "failed to chdir to /")?;
     report_kernel(superkey, "post-fs-data", "after");
     Ok(())
@@ -247,6 +252,11 @@ fn run_stage(stage: &str, superkey: Option<String>, block: bool) {
 
 pub fn on_services(superkey: Option<String>) -> Result<()> {
     info!("on_services triggered!");
+    let safe_mode = utils::is_safe_mode(superkey.clone());
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::services(safe_mode) {
+        warn!("FolkZygisk health check failed: {e:#}");
+    }
     run_stage("service", superkey, false);
 
     Ok(())
@@ -277,6 +287,11 @@ fn run_uid_monitor() {
 pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
     info!("on_boot_completed triggered!");
 
+    let safe_mode = utils::is_safe_mode(superkey.clone());
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::boot_completed(safe_mode) {
+        warn!("FolkZygisk boot receipt failed: {e:#}");
+    }
     run_stage("boot-completed", superkey, false);
 
     run_uid_monitor();
@@ -364,10 +379,17 @@ pub fn soft_reboot(superkey: Option<String>) -> Result<()> {
         warn!("reset boot completed failed: {e}");
     }
 
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::prepare_soft_reboot() {
+        warn!("FolkZygisk could not prepare for a new userspace cycle: {e:#}");
+    }
+
     info!("stop");
     let status = Command::new("stop").status().context("stop failed")?;
     if !status.success() {
         warn!("stop exited with status: {status}");
+    } else if let Err(e) = crate::startup_epoch::advance_soft_reboot() {
+        warn!("Failed to advance Android userspace startup epoch: {e:#}");
     }
 
     info!("post-fs-data");

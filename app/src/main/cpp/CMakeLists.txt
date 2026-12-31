@@ -8,8 +8,14 @@ if (CCACHE)
         set(CMAKE_C_COMPILER_LAUNCHER ${CCACHE})
 endif ()
 
-find_package(cxx REQUIRED CONFIG)
-link_libraries(cxx::cxx)
+if (MOBIUS_NO_LIBCXX)
+        # Host clang older than the NDK's LTO producer cannot consume the
+        # prefab's libc++ bitcode. apjni only needs operator new/delete; the
+        # small shim below supplies those and the NDK's C++ headers are used.
+else ()
+        find_package(cxx REQUIRED CONFIG)
+        link_libraries(cxx::cxx)
+endif ()
 
 macro(SET_OPTION option value)
         set(${option} ${value} CACHE INTERNAL "" FORCE)
@@ -20,7 +26,12 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${CHERISH_POLLY_FLAGS} -ffunction-sections -
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${CHERISH_POLLY_FLAGS} -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden -fno-rtti -fno-exceptions -O3 -flto -Wno-vla-cxx-extension")
 set(CMAKE_CXX_STANDARD 23)
 
-add_library(${PROJECT_NAME} SHARED apjni.cpp)
+if (MOBIUS_NO_LIBCXX)
+        add_library(${PROJECT_NAME} SHARED apjni.cpp no_libcxx.cpp)
+        target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_SYSROOT}/usr/include/c++/v1")
+else ()
+        add_library(${PROJECT_NAME} SHARED apjni.cpp)
+endif ()
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_STRIP} --strip-all --remove-section=.note.gnu.build-id --remove-section=.note.android.ident $<TARGET_FILE:${PROJECT_NAME}>)
 

@@ -28,7 +28,7 @@ import kotlin.system.exitProcess
 
 lateinit var apApp: APApplication
 
-const val TAG = "APatch"
+const val TAG = "Mobius"
 
 class APApplication : Application(), Thread.UncaughtExceptionHandler {
     lateinit var okhttpClient: OkHttpClient
@@ -61,6 +61,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
         const val SAFEMODE_FILE = "/dev/.safemode"
         private const val NEED_REBOOT_FILE = "/dev/.need_reboot"
         const val GLOBAL_NAMESPACE_FILE = "/data/adb/.global_namespace_enable"
+        const val SUCOMPAT_FILE = "/data/adb/ap/sucompat"
         const val SELINUX_HIDE_FILE = APATCH_FOLDER + "selinux_hide"
         const val JAILBREAK_FILE = APATCH_FOLDER + "jailbreak"
         const val JAILBREAK_KO_PATH = APATCH_FOLDER + "kernelpatch.ko"
@@ -318,7 +319,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                 .addInterceptor { block ->
                     block.proceed(
                         block.request().newBuilder()
-                            .header("User-Agent", "APatch/${BuildConfig.VERSION_CODE}")
+                            .header("User-Agent", "Mobius/${BuildConfig.VERSION_CODE}")
                             .header("Accept-Language", Locale.getDefault().toLanguageTag()).build()
                     )
                 }.build()

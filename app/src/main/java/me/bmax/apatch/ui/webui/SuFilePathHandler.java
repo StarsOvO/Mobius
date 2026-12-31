@@ -65,7 +65,6 @@ public final class SuFilePathHandler implements WebViewAssetLoader.PathHandler {
     private final Shell mShell;
     private final java.util.concurrent.atomic.AtomicBoolean mClosed = new java.util.concurrent.atomic.AtomicBoolean(false);
     private final InsetsSupplier mInsetsSupplier;
-    private final Context mContext;
     @NonNull
     private final OnInsetsRequestedListener mOnInsetsRequestedListener;
 
@@ -104,7 +103,6 @@ public final class SuFilePathHandler implements WebViewAssetLoader.PathHandler {
      */
     public SuFilePathHandler(@NonNull Context context, @NonNull File directory, @NonNull InsetsSupplier insetsSupplier, @NonNull OnInsetsRequestedListener onInsetsRequestedListener) {
         try {
-            mContext = context;
             mInsetsSupplier = insetsSupplier;
             mOnInsetsRequestedListener = onInsetsRequestedListener;
             mDirectory = new File(getCanonicalDirPath(directory));

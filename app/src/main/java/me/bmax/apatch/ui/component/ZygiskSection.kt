@@ -1,0 +1,167 @@
+package me.bmax.apatch.ui.component
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import me.bmax.apatch.APApplication
+import me.bmax.apatch.R
+import me.bmax.apatch.util.rootShellForResult
+import me.bmax.apatch.util.ui.LocalSnackbarHost
+import org.json.JSONObject
+
+/**
+ * State exposed by `apd zygisk status --json`. The switch is a next-boot
+ * selection; the injection state comes from the current-boot engine runtime.
+ */
+private data class ZygiskStatus(
+    val enabled: Boolean = false,
+    val engineAvailable: Boolean = false,
+    val externalProviders: List<String> = emptyList(),
+    val injectionState: String = "unverified",
+    val startupFailures: Int = 0,
+    val startupBlocked: Boolean = false,
+    val startupFailureCode: String? = null,
+)
+
+private fun parseZygiskStatus(raw: String): ZygiskStatus? = runCatching {
+    val json = JSONObject(raw)
+    val providers = json.optJSONArray("external_providers")
+    val external = buildList {
+        if (providers != null) {
+            for (i in 0 until providers.length()) add(providers.optString(i))
+        }
+    }
+    val engine = json.optJSONObject("engine")
+    ZygiskStatus(
+        enabled = json.optBoolean("enabled", false),
+        engineAvailable = json.optBoolean("engine_available", false),
+        externalProviders = external,
+        injectionState = json.optString("injection_state", "unverified"),
+        startupFailures = json.optInt("startup_failures", 0),
+        startupBlocked = json.optBoolean("startup_blocked", false),
+        startupFailureCode = json.optString("startup_failure_code", "").ifBlank { null },
+    )
+}.getOrNull()
+
+private suspend fun readZygiskStatus(): ZygiskStatus? = withContext(Dispatchers.IO) {
+    val result = rootShellForResult("${APApplication.APD_PATH} zygisk status --json")
+    if (!result.isSuccess) return@withContext null
+    parseZygiskStatus(result.out.joinToString("\n").trim())
+}
+
+private suspend fun runZygisk(args: String): String? = withContext(Dispatchers.IO) {
+    val result = rootShellForResult("${APApplication.APD_PATH} zygisk $args")
+    if (result.isSuccess) null
+    else result.out.joinToString("\n").ifBlank {
+        result.err.joinToString("\n").ifBlank { "apd zygisk $args failed" }
+    }
+}
+
+private fun injectionLabel(state: String, external: List<String>): String = when {
+    external.isNotEmpty() -> "stepped_aside"
+    else -> state
+}
+
+@Composable
+fun ZygiskSettingsSection() {
+    val snackbar = LocalSnackbarHost.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<ZygiskStatus?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    suspend fun refresh() {
+        status = readZygiskStatus()
+    }
+
+    LaunchedEffect(Unit) { refresh() }
+
+    val current = status
+    val stateLabel = when (injectionLabel(current?.injectionState ?: "unverified", current?.externalProviders ?: emptyList())) {
+        "stepped_aside" -> stringResource(R.string.zygisk_state_stepped_aside)
+        "injected" -> stringResource(R.string.zygisk_state_injected)
+        "partial" -> stringResource(R.string.zygisk_state_partial)
+        "starting" -> stringResource(R.string.zygisk_state_starting)
+        "failed" -> stringResource(R.string.zygisk_state_failed)
+        else -> stringResource(R.string.zygisk_state_unverified)
+    }
+
+    val stateLine = stringResource(R.string.zygisk_state_current, stateLabel)
+    val external = current?.externalProviders.orEmpty()
+    val externalLine = if (external.isNotEmpty()) {
+        stringResource(R.string.zygisk_external_providers, external.joinToString(", "))
+    } else ""
+    val nextBootHint = stringResource(R.string.zygisk_next_boot_hint)
+    val detail = buildString {
+        append(stateLine)
+        if (!current?.startupFailureCode.isNullOrBlank()) {
+            append(" · ${current?.startupFailureCode}")
+        }
+        if ((current?.startupFailures ?: 0) > 0) {
+            append(" · ${current?.startupFailures}")
+        }
+        if (externalLine.isNotEmpty()) {
+            append("\n")
+            append(externalLine)
+        }
+        append("\n")
+        append(nextBootHint)
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        SwitchItem(
+            icon = Icons.Filled.Extension,
+            title = stringResource(R.string.zygisk_title),
+            summary = detail,
+            checked = current?.enabled ?: false,
+            enabled = current != null && current.engineAvailable && !busy,
+            onCheckedChange = { enable ->
+                busy = true
+                scope.launch {
+                    val error = runZygisk(if (enable) "enable" else "disable")
+                    refresh()
+                    busy = false
+                    if (error != null) snackbar.showSnackbar(error.lineSequence().lastOrNull().orEmpty())
+                }
+            },
+        )
+
+        val recoverDone = stringResource(R.string.zygisk_recover_done)
+        if (current != null && (current.startupBlocked || !current.engineAvailable)) {
+            ListItem(
+                leadingContent = { Icon(Icons.Filled.RestartAlt, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.zygisk_recover_action)) },
+                supportingContent = { Text(stringResource(R.string.zygisk_recover_summary)) },
+                modifier = Modifier.clickable(enabled = !busy) {
+                    busy = true
+                    scope.launch {
+                        val error = runZygisk("recover")
+                        refresh()
+                        busy = false
+                        snackbar.showSnackbar(
+                            error?.lineSequence()?.lastOrNull() ?: recoverDone
+                        )
+                    }
+                },
+            )
+        }
+    }
+}

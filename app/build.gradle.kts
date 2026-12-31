@@ -7,7 +7,7 @@ import java.net.URI
 plugins {
     alias(libs.plugins.agp.app)
     alias(libs.plugins.kotlin.compose.compiler)
-    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.lsplugin.apksign)
     alias(libs.plugins.lsplugin.resopt)
     id("kotlin-parcelize")
@@ -104,6 +104,7 @@ android {
     }
 
     defaultConfig {
+        applicationId = "me.stars01.mobius"
         minSdk = androidMinSdkVersion
         targetSdk = androidTargetSdkVersion
         versionCode = managerVersionCode
@@ -114,11 +115,27 @@ android {
                 cppFlags += baseFlags + "-std=c++2b"
                 cFlags += baseFlags + "-std=c2x"
                 arguments += baseArgs
+                // Allow aarch64 build hosts (where the NDK's x86_64 clang
+                // cannot run) to supply host clang and NDK-independent tools.
+                System.getenv("MOBIUS_NDK_CC")?.takeIf { it.isNotBlank() }?.let { hostCc ->
+                    val hostBin = System.getenv("MOBIUS_NDK_BIN") ?: "/usr/bin"
+                    arguments += listOf(
+                        "-DMOBIUS_NO_LIBCXX=ON",
+                        "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF",
+                        "-DCMAKE_C_COMPILER=$hostCc",
+                        "-DCMAKE_CXX_COMPILER=$hostCc",
+                        "-DCMAKE_AR=$hostBin/llvm-ar",
+                        "-DCMAKE_RANLIB=$hostBin/llvm-ranlib",
+                        "-DCMAKE_STRIP=$hostBin/llvm-strip",
+                        "-DCMAKE_NM=$hostBin/llvm-nm",
+                        "-DCMAKE_MAKE_PROGRAM=$hostBin/ninja",
+                    )
+                }
                 abiFilters("arm64-v8a")
             }
         }
         buildConfigField("String", "buildKPV", "\"$kernelPatchVersion\"")
-        base.archivesName = "APatch_${managerVersionCode}_${managerVersionName}_${branchName}"
+        base.archivesName = "Mobius_${managerVersionCode}_${managerVersionName}_${branchName}"
     }
 
     compileOptions {
@@ -158,6 +175,7 @@ android {
     }
 
     android.sourceSets.named("main") {
+        kotlin.directories += "build/generated/ksp/$name/kotlin"
         jniLibs.directories += "libs"
     }
 }
@@ -309,20 +327,50 @@ tasks.register<Copy>("mergeScripts") {
     }
 }
 
+// Mobius ships a custom kpimg whose trusted-manager table contains
+// me.stars01.mobius. It is built by scripts/build-kpimg.sh from the pinned
+// KernelPatch 0.14.0 source and must not be replaced by the stock download.
 tasks.getByName("preBuild").dependsOn(
-    "downloadKpimg",
     "downloadKptools",
     "downloadCompatKpatch",
-    "downloadJailbreakKo",
     "mergeScripts",
 )
 
 // https://github.com/bbqsrc/cargo-ndk
 // cargo ndk -t arm64-v8a build --release
+tasks.register<Exec>("buildZygisk") {
+    executable("bash")
+    args("scripts/build-zygisk.sh")
+    workingDir(rootProject.projectDir)
+    environment("ANDROID_HOME", System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: "/opt/android-sdk")
+    environment("NDK_VERSION", androidCompileNdkVersion)
+    inputs.dir(file("${rootProject.projectDir}/apd/folkzygisk"))
+    inputs.file(file("${rootProject.projectDir}/scripts/build-zygisk.sh"))
+    outputs.dir(file("${rootProject.projectDir}/apd/zygisk"))
+}
+
 tasks.register<Exec>("cargoBuild") {
     executable("cargo")
-    args("ndk", "-t", "arm64-v8a", "build", "--release")
     workingDir("${project.rootDir}/apd")
+    val hostCc = System.getenv("MOBIUS_NDK_CC")
+    if (!hostCc.isNullOrBlank()) {
+        // NDK host tools are x86_64-only; on such hosts use cargo directly
+        // with the host clang wrapper and the NDK sysroot.
+        args("build", "--release", "--target", "aarch64-linux-android")
+        val hostBin = System.getenv("MOBIUS_NDK_BIN") ?: "/usr/bin"
+        environment("ANDROID_NDK_HOME", System.getenv("ANDROID_NDK_HOME") ?: "/opt/android-sdk/ndk/$androidCompileNdkVersion")
+        environment("CC_aarch64_linux_android", hostCc)
+        environment("CXX_aarch64_linux_android", hostCc)
+        environment("AR_aarch64_linux_android", "$hostBin/llvm-ar")
+        environment("RANLIB_aarch64_linux_android", "$hostBin/llvm-ranlib")
+        environment("CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER", "${project.rootDir}/scripts/android-clang-rust.sh")
+    } else {
+        args("ndk", "-t", "arm64-v8a", "build", "--release")
+    }
+}
+
+tasks.named("cargoBuild") {
+    dependsOn("buildZygisk")
 }
 
 tasks.register<Copy>("buildApd") {
@@ -353,6 +401,10 @@ tasks.clean {
     dependsOn("apdClean")
 }
 
+ksp {
+    arg("compose-destinations.defaultTransitions", "none")
+}
+
 dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
@@ -361,6 +413,7 @@ dependencies {
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.runtime.livedata)
@@ -373,10 +426,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.miuix.ui)
-    implementation(libs.miuix.blur)
-    implementation(libs.miuix.icons)
-    implementation(libs.miuix.preference)
+    implementation(libs.compose.destinations.core)
+    ksp(libs.compose.destinations.ksp)
     implementation(libs.commons.compress)
     implementation(libs.xz)
 
@@ -388,7 +439,6 @@ dependencies {
     implementation(libs.dev.rikka.rikkax.parcelablelist)
 
     implementation(libs.io.coil.kt.coil3.coil.compose)
-    implementation(libs.appiconloader)
 
     implementation(libs.kotlinx.coroutines.core)
 

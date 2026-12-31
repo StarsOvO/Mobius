@@ -41,6 +41,10 @@ scroll = "0.13.0"
 # for magica (jailbreak adb-root escalation)
 # framebuffer (image crate) is unused - magica only needs TCP + shell
 adb_client = { version = "3.2.3", default-features = false }
+# built-in FolkZygisk engine assets and startup protection
+rust-embed = { version = "8", features = ["debug-embed"] }
+sha256 = "1"
+tempfile = "3"
 
 [target.'cfg(any(target_os = "android", target_os = "linux"))'.dependencies]
 rustix = { version = "1.1.4", features = ["all-apis"] }

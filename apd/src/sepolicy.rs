@@ -132,6 +132,21 @@ pub fn apply_magisk_policy_live() -> Result<()> {
     Ok(())
 }
 
+/// Apply a block of policy rules to the live kernel policy and load it back.
+/// Used by built-in engines that need their own SELinux rules on each boot.
+pub fn live_patch(rules: &str) -> Result<()> {
+    let path = "/data/adb/ap/.zygisk_sepolicy.rules";
+    std::fs::write(path, rules).context("Cannot write zygisk sepolicy rules")?;
+    let result = get_policy_main(&[
+        "magiskpolicy".to_string(),
+        "--live".to_string(),
+        "--apply".to_string(),
+        path.to_string(),
+    ]);
+    let _ = std::fs::remove_file(path);
+    result.map(|_| ())
+}
+
 /// Execute magiskpolicy logic
 /// Subcommand will direct call that, skip run_from_args
 pub fn execute(cli: &Args) -> Result<()> {

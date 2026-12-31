@@ -23,3 +23,9 @@ tools/** binary
 # Help GitHub detect languages
 native/jni/external/** linguist-vendored
 native/jni/systemproperties/** linguist-language=C++
+
+# KernelPatch payloads and prebuilt kernel modules are binary; never let the
+# line-ending normalisation above touch them.
+kpimg binary
+*.ko binary
+*.kpm binary

@@ -15,9 +15,9 @@
     <string name="apm_uninstall_confirm">Disinstallare il modulo \&quot;%s\&quot;?</string>
     <string name="su_pkg_excluded_setting_title">Escludi modifiche</string>
     <string name="reboot_download">Riavvia in modalità Download</string>
-    <string name="home_click_to_learn_apatch">Scopri le caratteristiche di APatch e come utilizzarlo</string>
+    <string name="home_click_to_learn_apatch">Scopri le caratteristiche di Mobius e come utilizzarlo</string>
     <string name="apm_version">Versione</string>
-    <string name="su_pkg_excluded_setting_summary">Abilita questa opzione per permettere ad APatch di ripristinare qualsiasi file modificato dai moduli per questa applicazione.</string>
+    <string name="su_pkg_excluded_setting_summary">Abilita questa opzione per permettere ad Mobius di ripristinare qualsiasi file modificato dai moduli per questa applicazione.</string>
     <string name="reboot_edl">Riavvia in modalità EDL</string>
     <string name="home_installing">Installazione in corso</string>
     <string name="apm_start_downloading">Download di %s avviato</string>
@@ -31,7 +31,7 @@
     <string name="su_show_system_apps">Mostra app di sistema</string>
     <string name="home_ap_cando_install">Installa</string>
     <string name="reboot_recovery">Riavvia in Recovery</string>
-    <string name="home_learn_apatch">Scopri APatch</string>
+    <string name="home_learn_apatch">Scopri Mobius</string>
     <string name="apm_failed_to_disable">Impossibile disabilitare il modulo \&quot;%s\&quot;</string>
     <string name="kernel_patch">Patch di Kernel</string>
     <string name="home_click_to_install">Clicca per installare</string>
@@ -77,13 +77,13 @@
     <string name="home_kernel">Versione Kernel</string>
     <string name="home_selinux_status_enforcing">Rinforzo</string>
     <string name="patch_title">Applica una patch</string>
-    <string name="home_apatch_version">Versione di APatch</string>
+    <string name="home_apatch_version">Versione di Mobius</string>
     <string name="home_selinux_status_permissive">Permissivo</string>
     <string name="apm_changelog">Registro delle modifiche</string>
     <string name="home_su_path">Eseguibile su</string>
     <string name="apm">APModule</string>
     <string name="super_key">Superchiave</string>
-    <string name="app_name" translatable="false">APatch</string>
+    <string name="app_name" translatable="false">Mobius</string>
     <string name="kpm">KPModule</string>
     <string name="apm_not_installed">AndroidPatch non installato</string>
     <string name="system_default">Predefinito di sistema</string>
@@ -152,7 +152,7 @@
     <string name="patch_mode_bootimg_patch">Modalità: Applica patch</string>
     <string name="patch_item_error">!!ERRORE!!</string>
     <string name="patch_item_extra_name">Nome:</string>
-    <string name="hide_apatch_manager">Nascondi il gestore di APatch</string>
+    <string name="hide_apatch_manager">Nascondi il gestore di Mobius</string>
     <string name="success">Successo</string>
     <string name="kpm_control_dialog_content">"Parametri di controllo dell\'ingresso:"</string>
     <string name="kpm_control_ok">Operazione riuscita!</string>
@@ -331,8 +331,6 @@
     <string name="home_dialog_restore_image">Ripristina immagini originali</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_summary">Scegli la modalità del tema</string>
-    <string name="settings_ui_mode">Stile interfaccia</string>
-    <string name="settings_ui_mode_miuix_summary">Simile a HyperOS</string>
     <string name="settings_theme_mode_system">Segui sistema</string>
     <string name="settings_theme_mode_light">Chiaro</string>
     <string name="settings_theme_mode_dark">Scuro</string>
@@ -354,9 +352,6 @@
     <string name="about_telegram_channel_summary">Iscriviti per ricevere gli ultimi aggiornamenti e novità</string>
     <string name="about_telegram_group_summary">Unisciti alla community per le discussioni</string>
     <string name="settings_jailbreak_reboot_warning">Sei in modalità jailbreak. Il riavvio comporterà la perdita dell\'accesso root e dovrai eseguire nuovamente il jailbreak dopo l\'avvio del dispositivo. Riavviare comunque?</string>
-    <string name="settings_ui_name_miuix">Miuix</string>
-    <string name="settings_ui_name_apatch">APatch</string>
-    <string name="settings_ui_mode_apatch_summary">Interfaccia predefinita di APatch</string>
     <string name="mode_select_page_ota_url">Estrai e applica patch da URL OTA</string>
     <string name="mode_install_method_ota_url_summary">Inserisci un URL OTA per estrarre l\'immagine Boot e applicare la patch direttamente</string>
     <string name="action_enter_ota_url">Inserisci URL OTA</string>

@@ -3,6 +3,7 @@ package me.bmax.apatch.ui
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.graphics.drawable.Drawable
 import coil3.ImageLoader
 import coil3.asImage
 import coil3.decode.DataSource
@@ -11,46 +12,34 @@ import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
 import coil3.key.Keyer
 import coil3.request.Options
-import me.zhanghai.android.appiconloader.AppIconLoader
 
-internal data class AppIconRequest(val packageInfo: PackageInfo, val normalize: Boolean)
-
-internal class AppIconFetcher(
+class AppIconFetcher(
     private val context: Context,
     private val applicationInfo: ApplicationInfo,
-    private val iconLoader: AppIconLoader?,
 ) : Fetcher {
 
-    override suspend fun fetch(): FetchResult {
-        val image = iconLoader?.loadIcon(applicationInfo)?.asImage()
-            ?: applicationInfo.loadIcon(context.packageManager).asImage()
+    override suspend fun fetch(): FetchResult? {
+        val drawable: Drawable = applicationInfo.loadIcon(context.packageManager)
         return ImageFetchResult(
-            image = image,
+            image = drawable.asImage(),
             isSampled = false,
             dataSource = DataSource.DISK,
         )
     }
 
-    class Factory(private val context: Context) : Fetcher.Factory<AppIconRequest> {
-        private val iconLoader by lazy {
-            val iconSize = context.resources.getDimensionPixelSize(android.R.dimen.app_icon_size)
-            AppIconLoader(iconSize, false, context)
-        }
-
+    class Factory(private val context: Context) : Fetcher.Factory<PackageInfo> {
         override fun create(
-            data: AppIconRequest,
+            data: PackageInfo,
             options: Options,
             imageLoader: ImageLoader,
         ): Fetcher? {
-            val applicationInfo = data.packageInfo.applicationInfo ?: return null
-            return AppIconFetcher(context, applicationInfo, if (data.normalize) iconLoader else null)
+            val applicationInfo = data.applicationInfo ?: return null
+            return AppIconFetcher(context, applicationInfo)
         }
     }
 }
 
-internal class AppIconKeyer : Keyer<AppIconRequest> {
-    override fun key(data: AppIconRequest, options: Options): String {
-        val info = data.packageInfo
-        return "${info.packageName}:${info.applicationInfo?.uid}:${info.lastUpdateTime}:${data.normalize}"
-    }
+class AppIconKeyer : Keyer<PackageInfo> {
+    override fun key(data: PackageInfo, options: Options): String? =
+        "${data.packageName}:${data.lastUpdateTime}"
 }

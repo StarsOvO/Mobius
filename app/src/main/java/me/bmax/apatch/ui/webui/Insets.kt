@@ -1,7 +1,5 @@
 package me.bmax.apatch.ui.webui
 
-import androidx.compose.runtime.Immutable
-
 /**
  * Insets data class from GitHub@MMRLApp/WebUI-X-Portable
  *
@@ -16,7 +14,6 @@ import androidx.compose.runtime.Immutable
  * @property left The left inset value in pixels.
  * @property right The right inset value in pixels.
  */
-@Immutable
 data class Insets(
     val top: Int,
     val bottom: Int,

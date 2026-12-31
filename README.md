@@ -1,7 +1,7 @@
 <div align="center">
 <a href="https://github.com/bmax121/APatch/releases/latest"><img src="https://images.weserv.nl/?url=https://raw.githubusercontent.com/bmax121/APatch/main/app/src/main/ic_launcher-playstore.png&mask=circle" style="width: 128px;" alt="logo"></a>
 
-<h1 align="center">APatch</h1>
+<h1 align="center">Mobius</h1>
 
 [![Latest Release](https://img.shields.io/github/v/release/bmax121/APatch?label=Release&logo=github)](https://github.com/bmax121/APatch/releases/latest)
 [![Nightly Release](https://img.shields.io/badge/Nightly%20release-gray?logo=hackthebox&logoColor=fff)](https://nightly.link/bmax121/APatch/workflows/build/main/APatch-Release)
@@ -9,6 +9,12 @@
 [![GitHub License](https://img.shields.io/github/license/bmax121/APatch?logo=gnu)](/LICENSE)
 
 </div>
+
+**Mobius** is a modified build of APatch 11307: the APatch/Miuix interfaces are
+replaced with the Material3 UI from APatch 11282, FolkZygisk is integrated as a
+built-in Zygisk engine, and the manager is renamed to `Mobius` with application id
+`me.stars01.mobius`. See [MOBIUS.md](./MOBIUS.md) for the fork notes and build
+instructions.
 
 The patching of Android kernel and Android system.
 
