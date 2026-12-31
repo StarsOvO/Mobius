@@ -5,12 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.edit
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.topjohnwu.superuser.CallbackList
+import me.bmax.apatch.R
 import me.bmax.apatch.ui.CrashHandleActivity
 import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.util.APatchKeyHelper
@@ -288,6 +291,80 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
 
             return "su"
         }
+
+        /**
+         * Self-heal when the kernel rejects every manager supercall because a
+         * package_config line excludes our own uid (hide modules have been seen
+         * writing "me.stars01.mobius,1,0,..." next to /data/adb/ap/selinux_hide).
+         * The supercall hook drops excluded callers before the trusted-manager
+         * check, so Natives.nativeReady() fails and the UI shows "not installed"
+         * even though the kernel is patched. sucompat's `su` execve path does NOT
+         * honor the exclude list, so a root shell still works: strip our line,
+         * make the running kernel reload the config, and re-authenticate without
+         * a reboot.
+         *
+         * Returns true when the manager is authorized again.
+         */
+        private var healAttempted = false
+
+        private fun healSelfExcluded(): Boolean {
+            if (healAttempted) return false
+            healAttempted = true
+            val self = apApp.packageName
+            val shell = runCatching { getRootShell() }.getOrNull()
+            if (shell == null || !shell.isRoot) {
+                Log.w(TAG, "self-heal skipped: no root shell")
+                return false
+            }
+            val read = runCatching { rootShellForResult("cat $PACKAGE_CONFIG_FILE") }.getOrNull()
+            if (read == null || read.code != 0) {
+                Log.w(TAG, "self-heal skipped: cannot read package_config")
+                return false
+            }
+            val lines = read.out.map { it.trim() }.filter { it.isNotEmpty() }
+            val body = lines.filterNot { it.startsWith("pkg,") || it.startsWith("$self,") }
+            if (lines.count { it.startsWith("$self,") } == 0) {
+                Log.i(TAG, "self-heal: no manager entry in package_config")
+                return false
+            }
+            Log.e(TAG, "package_config excludes the manager itself, healing")
+            val tmp = File(apApp.cacheDir, "package_config.heal")
+            tmp.writeText(buildString {
+                append("pkg,exclude,allow,uid,to_uid,sctx\n")
+                body.forEach { append(it); append('\n') }
+            })
+            val fix = shell.newJob()
+                .add(
+                    "cat $tmp > $PACKAGE_CONFIG_FILE",
+                    "chmod 644 $PACKAGE_CONFIG_FILE",
+                    "restorecon $PACKAGE_CONFIG_FILE",
+                    "rm -f $tmp",
+                )
+                .exec()
+            if (!fix.isSuccess) {
+                Log.e(TAG, "self-heal: failed to rewrite package_config")
+                return false
+            }
+            // Drop the live kernel exclude as well; apd (uid 0) can supercall
+            // even while our uid is excluded. Older apd builds lack this
+            // command, in which case the fix lands on the next reboot.
+            val reload = runCatching {
+                rootShellForResult("${APApplication.APD_PATH} reload-config")
+            }.getOrNull()
+            val live = reload != null && reload.isSuccess
+            val readyAgain = Natives.nativeReady(superKey)
+            Log.i(TAG, "self-heal: reload-config=$live, nativeReady=$readyAgain")
+            val text = if (readyAgain) R.string.self_heal_fixed else R.string.self_heal_reboot
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(apApp, text, Toast.LENGTH_LONG).show()
+            }
+            if (readyAgain) {
+                // Refresh the whole state machine now that supercalls work.
+                superKey = superKey
+            }
+            return readyAgain
+        }
+
     }
 
     override fun onCreate() {
@@ -313,6 +390,11 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
         // TODO: 2. remove all usage of superkey
         sharedPreferences = getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
         superKey = resolveSuperKey()
+        if (!Natives.nativeReady(superKey)) {
+            // Signature auth rejected: a package_config exclude for our own uid
+            // is the only survivable cause (kernel patched, trusted refresh ok).
+            thread(name = "mobius-self-heal") { runCatching { healSelfExcluded() } }
+        }
 
         okhttpClient =
             OkHttpClient.Builder().cache(Cache(File(cacheDir, "okhttp"), 10 * 1024 * 1024))

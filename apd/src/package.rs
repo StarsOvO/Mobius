@@ -328,3 +328,26 @@ pub fn synchronize_package_uid() -> io::Result<()> {
     }
     Err(io::Error::other("Failed after max retries"))
 }
+
+/// Resolve the manager's uid from /data/system/packages.list. Used to undo
+/// exclude entries written against the manager itself (hide modules have been
+/// seen adding them), which would otherwise silence every manager supercall.
+pub fn manager_uid_from_packages_list() -> Option<u32> {
+    for _ in 0..3 {
+        if let Ok(lines) = read_lines("/data/system/packages.list") {
+            #[allow(clippy::lines_filter_map_ok)]
+            for line in lines.filter_map(|line| line.ok()) {
+                let mut fields = line.split_whitespace();
+                if fields.next() == Some(crate::late_load::DEFAULT_PACKAGE) {
+                    if let Some(uid) = fields.next().and_then(|uid| uid.parse().ok()) {
+                        return Some(uid);
+                    }
+                }
+            }
+        }
+        // packages.list is rewritten via .tmp + rename; a torn read is common
+        // right after boot, so retry a few times before giving up.
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    None
+}

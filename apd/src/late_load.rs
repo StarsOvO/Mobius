@@ -35,7 +35,7 @@ pub fn detect_kmi() -> Option<String> {
     parse_kmi(&kernel_release()?)
 }
 
-const DEFAULT_PACKAGE: &str = "me.stars01.mobius";
+pub const DEFAULT_PACKAGE: &str = "me.stars01.mobius";
 
 /// Locate the manager APK by scanning `/data/app` directly, without going
 /// through the `package` service (binder/`pm` can be unreachable this early:

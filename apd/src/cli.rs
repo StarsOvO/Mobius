@@ -84,6 +84,9 @@ enum Commands {
     /// MagiskPolicy - SELinux Policy Patch Tool
     Sepolicy(crate::sepolicy::Args),
 
+    /// Reload package_config into the running kernel and clear any su-exclude for the manager itself
+    ReloadConfig,
+
     /// Manage the built-in NekoZygisk engine
     Nekozygisk {
         #[command(subcommand)]
@@ -244,6 +247,8 @@ pub fn run() -> Result<()> {
         Commands::BootCompleted => event::on_boot_completed(cli.superkey),
 
         Commands::UidListener => event::start_uid_listener(),
+
+        Commands::ReloadConfig => supercall::reload_package_config(&cli.superkey),
 
         Commands::Insmod { module, params } => insmod::insmod(&module, &params),
 

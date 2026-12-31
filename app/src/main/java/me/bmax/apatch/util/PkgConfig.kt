@@ -5,8 +5,10 @@ import android.util.Log
 import androidx.annotation.Keep
 import androidx.compose.runtime.Immutable
 import kotlinx.parcelize.Parcelize
+import android.os.Process
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
+import me.bmax.apatch.apApp
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
@@ -99,6 +101,14 @@ object PkgConfig {
                 OutputStreamWriter(fos, Charsets.UTF_8).use { writer ->
                     writer.write(CSV_HEADER + '\n')
                     configs.values.forEach {
+                        // The manager authenticates through the kernel's signature
+                        // path, never through a package_config grant. Persisting an
+                        // entry for it - especially exclude=1 - silences every
+                        // manager supercall and bricks the UI, so never write one.
+                        if (it.pkg == apApp.packageName) {
+                            Log.w(TAG, "Skip writing manager's own package_config entry: $it")
+                            return@forEach
+                        }
                         if (!it.isDefault()) {
                             writer.write(it.toLine() + '\n')
                         }
@@ -143,6 +153,10 @@ object PkgConfig {
     }
 
     fun changeConfig(config: Config) {
+        if (config.pkg == apApp.packageName || config.profile.uid == Process.myUid()) {
+            Log.w(TAG, "Refusing to change the manager's own package_config entry: $config")
+            return
+        }
         thread {
             synchronized(PkgConfig.javaClass) {
                 if (!Natives.su()) {

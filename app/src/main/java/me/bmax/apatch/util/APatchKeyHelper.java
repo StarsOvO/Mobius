@@ -162,6 +162,14 @@ public class APatchKeyHelper {
                 if (key != null) {
                     writeSPSuperKey(key);
                     prefs.edit().remove(SUPER_KEY_IV).apply();
+                } else {
+                    // Both decrypt attempts failed (e.g. after a Keystore
+                    // invalidation or a keystore-spoofing module). The stale
+                    // ciphertext can never come back, so drop it instead of
+                    // logging AEADBadTagException on every launch. Signature
+                    // authorization kernels do not need the stored key anyway.
+                    Log.w(TAG, "Stored super key is undecryptable, clearing it");
+                    clearConfigKey();
                 }
             }
             return key;

@@ -110,7 +110,10 @@ object Version {
     }
 
     fun installedKPVString(): String {
-        return uInt2String(installedKPVUInt())
+        val ver = installedKPVUInt()
+        // A failed supercall surfaces as -1 == 255.255.255, which looks like a
+        // broken kernel instead of a rejected caller. Name the real problem.
+        return if (ver == 0xFFFFFFFFu) "读取失败" else uInt2String(ver)
     }
 
 

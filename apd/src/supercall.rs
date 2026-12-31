@@ -26,6 +26,7 @@ const SUPERCALL_SU_NUMS: c_long = 0x1102;
 const SUPERCALL_SU_LIST: c_long = 0x1103;
 const SUPERCALL_SU_RESET_PATH: c_long = 0x1111;
 const SUPERCALL_SU_GET_SAFEMODE: c_long = 0x1112;
+const SUPERCALL_AP_LOAD_PACKAGE_CONFIG: c_long = 0x100d;
 
 const SUPERCALL_SCONTEXT_LEN: usize = 0x60;
 
@@ -199,6 +200,25 @@ fn convert_superkey(s: &Option<String>) -> Option<CString> {
     s.as_ref().and_then(|s| CString::new(s.clone()).ok())
 }
 
+/// Re-read /data/adb/ap/package_config into the running kernel and clear any
+/// su-exclude written against the manager itself. Runs as uid 0, so it works
+/// even while the manager's own supercalls are being dropped by the exclude
+/// list; the manager calls this from its self-heal path.
+pub fn reload_package_config(superkey: &Option<String>) -> anyhow::Result<()> {
+    let key = convert_superkey(superkey)
+        .unwrap_or_else(|| CString::new("su").expect("literal is valid CString"));
+    let rc = unsafe { syscall(__NR_SUPERCALL, key.as_ptr(), ver_and_cmd(SUPERCALL_AP_LOAD_PACKAGE_CONFIG)) as c_long };
+    info!("[reload_package_config] supercall rc={}", rc);
+    if rc < 0 {
+        anyhow::bail!("kernel refused to reload package_config: rc={}", rc);
+    }
+    if let Some(uid) = crate::package::manager_uid_from_packages_list() {
+        let rc = sc_set_ap_mod_exclude(&key, uid as i64, 0);
+        info!("[reload_package_config] cleared manager (uid {}) exclude: rc={}", uid, rc);
+    }
+    Ok(())
+}
+
 pub fn refresh_ap_package_list(skey: &CStr, mutex: &Arc<Mutex<()>>) {
     // Poison-tolerant: a panicked holder must not permanently kill the
     // uid-listener thread; re-acquire the inner guard instead.
@@ -286,6 +306,31 @@ pub fn refresh_ap_package_list(skey: &CStr, mutex: &Arc<Mutex<()>>) {
     }
 
     for config in package_configs {
+        // Never let a persisted exclude silence the manager: the kernel's
+        // supercall hook drops excluded callers before the trusted-manager
+        // check, so an exclude for our own uid bricks the whole manager.
+        // Hide modules have been observed writing that line; undo it here and
+        // skip it below instead of pushing it into the kernel again.
+        if config.pkg == crate::late_load::DEFAULT_PACKAGE {
+            if config.exclude == 1 {
+                warn!(
+                    "[refresh_ap_package_list] package_config excludes the manager itself (uid {}); clearing kernel exclude",
+                    config.uid
+                );
+                let rc = sc_set_ap_mod_exclude(skey, config.uid as i64, 0);
+                info!("[refresh_ap_package_list] clear manager exclude: rc={}", rc);
+            }
+            if config.allow == 1 && config.exclude == 0 {
+                let profile = SuProfile {
+                    uid: config.uid,
+                    to_uid: config.to_uid,
+                    scontext: convert_string_to_u8_array(&config.sctx),
+                };
+                let result = sc_su_grant_uid(skey, &profile);
+                info!("[refresh_ap_package_list] Loading {}: result = {}", config.pkg, result);
+            }
+            continue;
+        }
         if config.allow == 1 && config.exclude == 0 {
             let profile = SuProfile {
                 uid: config.uid,

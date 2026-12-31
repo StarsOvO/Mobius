@@ -379,5 +379,7 @@
     <string name="nekozygisk_recover_action">恢复 NekoZygisk</string>
     <string name="nekozygisk_recover_summary">引擎缺失时安装引擎，清除启动失败锁存，并在下次启动重试。</string>
     <string name="nekozygisk_recover_done">已安排下次启动恢复 NekoZygisk</string>
+    <string name="self_heal_fixed">已自动修复：管理器曾被加入 su 排除列表，现已恢复授权。</string>
+    <string name="self_heal_reboot">已从 package_config 移除管理器的 su 排除条目，重启手机后完全生效。</string>
     <string name="nekozygisk_next_boot_hint">开关表示下次启动是否尝试注入。</string>
 </resources>

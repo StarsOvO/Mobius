@@ -414,5 +414,7 @@
     <string name="nekozygisk_recover_action">Recover NekoZygisk</string>
     <string name="nekozygisk_recover_summary">Install the engine if missing, clear the failure latch, and retry on the next boot.</string>
     <string name="nekozygisk_recover_done">NekoZygisk recovery scheduled for the next boot</string>
+    <string name="self_heal_fixed">Fixed automatically: the manager had been added to the su exclude list. Grant/exclude entries for Mobius itself are now blocked.</string>
+    <string name="self_heal_reboot">Removed the manager su-exclude entry from package_config; reboot to apply it fully.</string>
     <string name="nekozygisk_next_boot_hint">The switch selects whether injection is attempted on the next boot.</string>
 </resources>
