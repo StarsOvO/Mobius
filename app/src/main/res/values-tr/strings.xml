@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Kaydet</string>
     <string name="settings_mirror_remove">Kaldır</string>
     <string name="settings_mirror_note">Aynalar çabuk kapanır; güvenmeden önce test edin. Yalnızca herkese açık kaynaklar çekilir.</string>
+    <string name="susfs_title">Çekirdek düzeyinde gizleme (SUSFS)</string>
+    <string name="susfs_state_current">Durum: %1$s</string>
+    <string name="susfs_state_loaded">Yüklendi</string>
+    <string name="susfs_state_deployed">Dağıtıldı, yeniden başlatmadan sonra yüklenir</string>
+    <string name="susfs_state_disabled">Devre dışı</string>
+    <string name="susfs_state_unknown">Bilinmiyor</string>
+    <string name="susfs_state_external">Harici KPM\'e yer verdi (%1$s)</string>
+    <string name="susfs_state_failed">Yükleme başarısız: %1$s</string>
+    <string name="susfs_external_module">kullanıcı tarafından yüklenmiş SUSFS modülü</string>
+    <string name="susfs_boot_hint">Anahtar yalnızca sonraki başlatmayı etkiler. Çekirdeğinize uyan bir susfs.kpm dosyasını /data/adb/ap/bin/ içine koyun</string>
+    <string name="susfs_enabled_toast">SUSFS bir sonraki başlatma için etkinleştirildi</string>
+    <string name="susfs_disabled_toast">SUSFS bir sonraki başlatma için devre dışı bırakıldı</string>
+    <string name="susfs_module_hint_title">Modül dosyası</string>
+    <string name="susfs_module_hint">SUSFS modülleri çekirdek sürümüne özeldir: uygun susfs.kpm dosyasını /data/adb/ap/bin/ içine koyun (/data/adb/ap/kpm/susfs/ yoluna otomatik dağıtılır).</string>
 </resources>

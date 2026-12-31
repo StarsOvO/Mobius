@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">I-save</string>
     <string name="settings_mirror_remove">Alisin</string>
     <string name="settings_mirror_note">Madaling mamatay ang mga mirror; subukan muna bago umasa. Pampublikong resources lang ang dinadala sa kanila.</string>
+    <string name="susfs_title">Pagtatago sa antas ng kernel (SUSFS)</string>
+    <string name="susfs_state_current">Kalagayan: %1$s</string>
+    <string name="susfs_state_loaded">Na-load</string>
+    <string name="susfs_state_deployed">Na-deploy, maglo-load pagkatapos ng reboot</string>
+    <string name="susfs_state_disabled">Naka-disable</string>
+    <string name="susfs_state_unknown">Hindi kilala</string>
+    <string name="susfs_state_external">Nagpaubaya sa external na KPM (%1$s)</string>
+    <string name="susfs_state_failed">Nabigo ang pag-load: %1$s</string>
+    <string name="susfs_external_module">SUSFS module na ninstall ng user</string>
+    <string name="susfs_boot_hint">Ang switch ay nakakaapekto lang sa susunod na boot. Maglagay ng kernel-matched na susfs.kpm sa /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS na-enable para sa susunod na boot</string>
+    <string name="susfs_disabled_toast">SUSFS na-disable para sa susunod na boot</string>
+    <string name="susfs_module_hint_title">File ng module</string>
+    <string name="susfs_module_hint">Ang mga SUSFS module ay nakadepende sa bersyon ng kernel: maglagay ng katugmang susfs.kpm sa /data/adb/ap/bin/ (awtomatikong idedeploy sa /data/adb/ap/kpm/susfs/).</string>
 </resources>

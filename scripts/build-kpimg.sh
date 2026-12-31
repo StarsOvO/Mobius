@@ -3,7 +3,7 @@
 #
 # KernelPatch authenticates the manager by verifying the APK's v2 signing
 # certificate against an embedded SHA-256 digest. A renamed manager package
-# (me.stars01.mobius) therefore needs its own kpimg. This script pins
+# (me.starsovo.mobius) therefore needs its own kpimg. This script pins
 # KernelPatch 0.14.0, adds the entry derived from the signing keystore, builds
 # the payload and drops it into the APK assets.
 set -euo pipefail
@@ -12,7 +12,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KERNELPATCH_REF="${KERNELPATCH_REF:-0.14.0}"
 KERNELPATCH_REPO="${KERNELPATCH_REPO:-https://github.com/bmax121/KernelPatch}"
 KERNELPATCH_DIR="${KERNELPATCH_DIR:-$ROOT/third_party/KernelPatch}"
-PACKAGE_NAME="${MANAGER_PACKAGE_NAME:-me.stars01.mobius}"
+PACKAGE_NAME="${MANAGER_PACKAGE_NAME:-me.starsovo.mobius}"
 KEYSTORE_FILE="${KEYSTORE_FILE:-$ROOT/keystore/mobius-release.jks}"
 KEY_ALIAS="${KEY_ALIAS:-mobius}"
 STOREPASS="${KEY_STORE_PASSWORD:-REDACTED}"
@@ -28,7 +28,61 @@ if [[ ! -d "$KERNELPATCH_DIR/.git" ]]; then
     mkdir -p "$(dirname "$KERNELPATCH_DIR")"
     git clone --depth 1 --branch "$KERNELPATCH_REF" "$KERNELPATCH_REPO" "$KERNELPATCH_DIR"
 fi
-git -C "$KERNELPATCH_DIR" checkout -- kernel/patch/android/userd.c lkm/manager/apk_sign.c
+git -C "$KERNELPATCH_DIR" checkout -- kernel/patch/android/userd.c kernel/patch/common/supercall.c lkm/manager/apk_sign.c
+
+# Mobius root fix: the trusted-manager refresh runs once at the first app
+# process and can lose a race against packages.xml at cold boot, leaving the
+# manager "not installed" until reboot. The manager's own hello handshake now
+# refreshes the trusted manager on demand before the auth verdict.
+python3 - "$KERNELPATCH_DIR" <<'PY'
+import sys
+from pathlib import Path
+
+sc = Path(sys.argv[1]) / "kernel/patch/common/supercall.c"
+text = sc.read_text()
+anchor = """    int trusted_mgr = is_trusted_manager_uid(uid);
+    int su_allow = !trusted_mgr && is_su_allow_uid(uid);
+    /* Match su_syscall_gate(): reject unprivileged callers before reading
+     * arg0 or calling auth_superkey(), eliminating the syscall 45 timing
+     * oracle even on the per-syscall fallback path. */
+    if (uid != 0 && !trusted_mgr && !su_allow) return;
+"""
+patch = """    int trusted_mgr = is_trusted_manager_uid(uid);
+    int su_allow = !trusted_mgr && is_su_allow_uid(uid);
+    /* Match su_syscall_gate(): reject unprivileged callers before reading
+     * arg0 or calling auth_superkey(), eliminating the syscall 45 timing
+     * oracle even on the per-syscall fallback path. */
+    if (uid != 0 && !trusted_mgr && !su_allow) {
+        /* Mobius: the trusted-manager refresh runs once at the first app
+         * process and can lose a race against packages.xml at cold boot,
+         * leaving the manager "not installed" until reboot. The manager's
+         * own hello handshake is the cheapest place to self-heal: refresh
+         * the trusted manager on demand, then re-evaluate the caller. */
+        long ver_xx_cmd_hello = (long)syscall_argn(args, 1);
+        if ((ver_xx_cmd_hello & 0xFFFF) == SUPERCALL_HELLO) {
+            refresh_trusted_manager_state();
+            trusted_mgr = is_trusted_manager_uid(uid);
+            su_allow = !trusted_mgr && is_su_allow_uid(uid);
+            if (uid != 0 && !trusted_mgr && !su_allow) return;
+        } else {
+            return;
+        }
+    }
+"""
+if anchor not in text:
+    if patch.strip() in text.strip():
+        print("supercall.c already patched")
+    else:
+        raise SystemExit("anchor not found in supercall.c")
+else:
+    text = text.replace(anchor, patch)
+    extern = "extern int refresh_trusted_manager_state(void);"
+    if extern not in text:
+        text = text.replace("static long supercall(int is_authed,",
+                            extern + "\n\nstatic long supercall(int is_authed,")
+    sc.write_text(text)
+    print("supercall.c patched")
+PY
 
 CERT_DER="$(mktemp)"
 trap 'rm -f "$CERT_DER"' EXIT

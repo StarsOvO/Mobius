@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">ذخیره</string>
     <string name="settings_mirror_remove">حذف</string>
     <string name="settings_mirror_note">آینه‌ها زود از دسترس خارج می‌شوند؛ قبل از اعتماد آزمایش کنید. فقط منابع عمومی از طریق آن‌ها دریافت می‌شود.</string>
+    <string name="susfs_title">پنهان‌سازی در سطح هسته (SUSFS)</string>
+    <string name="susfs_state_current">وضعیت: %1$s</string>
+    <string name="susfs_state_loaded">بارگذاری شده</string>
+    <string name="susfs_state_deployed">گسترش یافته، پس از راه‌اندازی مجدد بارگذاری می‌شود</string>
+    <string name="susfs_state_disabled">غیرفعال</string>
+    <string name="susfs_state_unknown">نامعلوم</string>
+    <string name="susfs_state_external">جاگذاری برای KPM خارجی (%1$s)</string>
+    <string name="susfs_state_failed">خطای بارگذاری: %1$s</string>
+    <string name="susfs_external_module">ماژول SUSFS نصب‌شده توسط کاربر</string>
+    <string name="susfs_boot_hint">کلید فقط روی راه‌اندازی بعدی اثر دارد. susfs.kpm متناسب با هسته را در /data/adb/ap/bin/ بگذارید</string>
+    <string name="susfs_enabled_toast">SUSFS برای راه‌اندازی بعدی فعال شد</string>
+    <string name="susfs_disabled_toast">SUSFS برای راه‌اندازی بعدی غیرفعال شد</string>
+    <string name="susfs_module_hint_title">پروندهٔ ماژول</string>
+    <string name="susfs_module_hint">ماژول‌های SUSFS به نسخهٔ هسته وابسته‌اند: susfs.kpm متناسب را در /data/adb/ap/bin/ بگذارید (به‌طور خودکار در /data/adb/ap/kpm/susfs/ گسترش می‌یابد).</string>
 </resources>

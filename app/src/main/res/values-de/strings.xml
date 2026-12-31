@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Speichern</string>
     <string name="settings_mirror_remove">Entfernen</string>
     <string name="settings_mirror_note">Mirrors veralten schnell; vorher testen. Es werden nur öffentliche Ressourcen geladen.</string>
+    <string name="susfs_title">Verstecken auf Kernelebene (SUSFS)</string>
+    <string name="susfs_state_current">Status: %1$s</string>
+    <string name="susfs_state_loaded">Geladen</string>
+    <string name="susfs_state_deployed">Bereitgestellt, lädt nach Neustart</string>
+    <string name="susfs_state_disabled">Deaktiviert</string>
+    <string name="susfs_state_unknown">Unbekannt</string>
+    <string name="susfs_state_external">Wich externem KPM aus (%1$s)</string>
+    <string name="susfs_state_failed">Laden fehlgeschlagen: %1$s</string>
+    <string name="susfs_external_module">vom Nutzer installiertes SUSFS-Modul</string>
+    <string name="susfs_boot_hint">Der Schalter wirkt nur auf den nächsten Start. Lege einen kernel_passenden susfs.kpm in /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS für den nächsten Start aktiviert</string>
+    <string name="susfs_disabled_toast">SUSFS für den nächsten Start deaktiviert</string>
+    <string name="susfs_module_hint_title">Moduldatei</string>
+    <string name="susfs_module_hint">SUSFS-Module sind kernelversionsspezifisch: lege ein passendes susfs.kpm in /data/adb/ap/bin/ (es wird automatisch nach /data/adb/ap/kpm/susfs/ bereitgestellt).</string>
 </resources>

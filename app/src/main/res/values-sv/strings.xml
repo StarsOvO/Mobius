@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Spara</string>
     <string name="settings_mirror_remove">Ta bort</string>
     <string name="settings_mirror_note">Speglar försvinner snabbt; testa innan du litar på dem. Endast offentliga resurser hämtas via dem.</string>
+    <string name="susfs_title">Döljning på kärnnivå (SUSFS)</string>
+    <string name="susfs_state_current">Status: %1$s</string>
+    <string name="susfs_state_loaded">Laddad</string>
+    <string name="susfs_state_deployed">Utplacerad, läses in efter omstart</string>
+    <string name="susfs_state_disabled">Inaktiverad</string>
+    <string name="susfs_state_unknown">Okänd</string>
+    <string name="susfs_state_external">Vek för extern KPM (%1$s)</string>
+    <string name="susfs_state_failed">Inläsning misslyckades: %1$s</string>
+    <string name="susfs_external_module">SUSFS-modul installerad av användaren</string>
+    <string name="susfs_boot_hint">Reglaget gäller bara nästa start. Lägg en kärnanpassad susfs.kpm i /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS aktiverad för nästa start</string>
+    <string name="susfs_disabled_toast">SUSFS inaktiverad för nästa start</string>
+    <string name="susfs_module_hint_title">Modulfil</string>
+    <string name="susfs_module_hint">SUSFS-moduler är kärnversionsspecifika: lägg en passande susfs.kpm i /data/adb/ap/bin/ (distribueras automatiskt till /data/adb/ap/kpm/susfs/).</string>
 </resources>

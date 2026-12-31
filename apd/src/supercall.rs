@@ -27,6 +27,8 @@ const SUPERCALL_SU_LIST: c_long = 0x1103;
 const SUPERCALL_SU_RESET_PATH: c_long = 0x1111;
 const SUPERCALL_SU_GET_SAFEMODE: c_long = 0x1112;
 const SUPERCALL_AP_LOAD_PACKAGE_CONFIG: c_long = 0x100d;
+const SUPERCALL_KPM_CONTROL: c_long = 0x1022;
+const SUPERCALL_KPM_LIST: c_long = 0x1031;
 
 const SUPERCALL_SCONTEXT_LEN: usize = 0x60;
 
@@ -418,4 +420,34 @@ pub fn clear_manager_exclude(superkey: &Option<String>) {
         "[clear_manager_exclude] uid={} cleared su-exclude: rc={}",
         uid, rc
     );
+}
+
+/// Lists the currently loaded KPM modules into [buf]; the return value is the
+/// byte count written (or a negative errno). Requires an authenticated
+/// caller, so only apd itself (holding the superkey) can run this.
+pub fn sc_kpm_list(key: &CStr, buf: &mut [u8]) -> c_long {
+    unsafe {
+        syscall(
+            __NR_SUPERCALL,
+            key.as_ptr(),
+            ver_and_cmd(SUPERCALL_KPM_LIST),
+            buf.as_mut_ptr(),
+            buf.len() as i32,
+        ) as c_long
+    }
+}
+
+/// Forwards a control string to a loaded KPM module, e.g. ("susfs", "add /data/adb/ap").
+pub fn sc_kpm_control(key: &CStr, module: &CStr, args: &CStr, out: &mut [u8]) -> c_long {
+    unsafe {
+        syscall(
+            __NR_SUPERCALL,
+            key.as_ptr(),
+            ver_and_cmd(SUPERCALL_KPM_CONTROL),
+            module.as_ptr(),
+            args.as_ptr(),
+            out.as_mut_ptr(),
+            out.len() as i32,
+        ) as c_long
+    }
 }

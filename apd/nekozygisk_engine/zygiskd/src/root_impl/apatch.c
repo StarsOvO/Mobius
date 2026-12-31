@@ -205,9 +205,9 @@ bool apatch_uid_should_umount(uid_t uid, const char *const process) {
 }
 
 bool apatch_uid_is_manager(uid_t uid) {
-  uid_t manager_uid = uid_from_pkg("me.stars01.mobius");
+  uid_t manager_uid = uid_from_pkg("me.starsovo.mobius");
   if (!manager_uid) {
-    LOGE("Failed to retrieve uid for me.stars01.mobius");
+    LOGE("Failed to retrieve uid for me.starsovo.mobius");
 
     return false;
   }

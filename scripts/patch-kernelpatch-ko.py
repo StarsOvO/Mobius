@@ -3,7 +3,7 @@
 
 KernelPatch's prebuilt kernelpatch.ko files embed two trusted-manager entries.
 The second one is a test package (com.example.apatch) of the same length as
-me.stars01.mobius. Replacing that entry's package string and certificate
+me.starsovo.mobius. Replacing that entry's package string and certificate
 digest lets the LKM authenticate the renamed manager without rebuilding every
 KMI module. The patch is intentionally strict: each expected byte pattern must
 occur exactly once.
@@ -54,7 +54,7 @@ def patch(path: pathlib.Path, package: str, digest: bytes) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=pathlib.Path)
-    parser.add_argument("--package", default="me.stars01.mobius")
+    parser.add_argument("--package", default="me.starsovo.mobius")
     parser.add_argument("--keystore", required=True)
     parser.add_argument("--alias", default="mobius")
     parser.add_argument("--storepass", default="REDACTED")

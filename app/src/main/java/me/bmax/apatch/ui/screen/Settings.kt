@@ -103,6 +103,7 @@ import me.bmax.apatch.Natives
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SwitchItem
 import me.bmax.apatch.ui.component.NekoZygiskSection
+import me.bmax.apatch.ui.component.SusfsSection
 import me.bmax.apatch.ui.component.ConfirmResult
 import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.rememberLoadingDialog
@@ -210,6 +211,11 @@ fun SettingScreen() {
             // Built-in NekoZygisk
             if (kPatchReady && aPatchReady) {
                 NekoZygiskSection()
+            }
+
+            // Built-in SUSFS KPM deployment
+            if (kPatchReady && aPatchReady) {
+                SusfsSection()
             }
 
             // Global mount

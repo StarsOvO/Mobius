@@ -263,7 +263,7 @@ fun listModules(): String {
 fun migrateStockBootBackup() {
     withNewRootShell {
         newJob().add(
-            "mkdir -p /data/adb/ap && cp /data/user/*/me.stars01.mobius/patch/ori.img /data/adb/ap/ 2>/dev/null && rm -f /data/user/*/me.stars01.mobius/patch/ori.img; true"
+            "mkdir -p /data/adb/ap && cp /data/user/*/me.starsovo.mobius/patch/ori.img /data/adb/ap/ 2>/dev/null && rm -f /data/user/*/me.starsovo.mobius/patch/ori.img; true"
         ).exec()
     }
 }

@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Gem</string>
     <string name="settings_mirror_remove">Fjern</string>
     <string name="settings_mirror_note">Spejle forsvinder hurtigt; test før du stoler på dem. Kun offentlige ressourcer hentes gennem dem.</string>
+    <string name="susfs_title">Skjulning på kerneniveau (SUSFS)</string>
+    <string name="susfs_state_current">Tilstand: %1$s</string>
+    <string name="susfs_state_loaded">Indlæst</string>
+    <string name="susfs_state_deployed">Udrullet, indlæses efter genstart</string>
+    <string name="susfs_state_disabled">Deaktiveret</string>
+    <string name="susfs_state_unknown">Ukendt</string>
+    <string name="susfs_state_external">Veg for ekstern KPM (%1$s)</string>
+    <string name="susfs_state_failed">Indlæsning fejlede: %1$s</string>
+    <string name="susfs_external_module">brugerinstalleret SUSFS-modul</string>
+    <string name="susfs_boot_hint">Kontakten gælder kun næste start. Læg en kernenmatchende susfs.kpm i /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS aktiveret til næste start</string>
+    <string name="susfs_disabled_toast">SUSFS deaktiveret til næste start</string>
+    <string name="susfs_module_hint_title">Modulfil</string>
+    <string name="susfs_module_hint">SUSFS-moduler er kernenversionsafhængige: læg en matchende susfs.kpm i /data/adb/ap/bin/ (udrulles automatisk til /data/adb/ap/kpm/susfs/).</string>
 </resources>

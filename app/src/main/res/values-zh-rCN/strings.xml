@@ -434,4 +434,18 @@
     <string name="online_type_zygisk">Zygisk</string>
     <string name="online_type_apm">APM</string>
     <string name="online_source_label">仓库源：%1$s</string>
+    <string name="susfs_title">内核级隐藏（SUSFS）</string>
+    <string name="susfs_state_current">状态：%1$s</string>
+    <string name="susfs_state_loaded">已加载</string>
+    <string name="susfs_state_deployed">已部署，重启后加载</string>
+    <string name="susfs_state_disabled">已关闭</string>
+    <string name="susfs_state_unknown">未知</string>
+    <string name="susfs_state_external">已让位外部 KPM（%1$s）</string>
+    <string name="susfs_state_failed">加载失败：%1$s</string>
+    <string name="susfs_external_module">用户自装的 SUSFS 模块</string>
+    <string name="susfs_boot_hint">开关只控制下次启动；请将匹配内核的 susfs.kpm 放入 /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">已启用 SUSFS，重启后生效</string>
+    <string name="susfs_disabled_toast">已关闭 SUSFS，重启后生效</string>
+    <string name="susfs_module_hint_title">模块文件</string>
+    <string name="susfs_module_hint">SUSFS 模块与内核版本一一对应：请将匹配的 susfs.kpm 放入 /data/adb/ap/bin/（会自动部署到 /data/adb/ap/kpm/susfs/）。</string>
 </resources>

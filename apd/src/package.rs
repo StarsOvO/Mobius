@@ -354,7 +354,7 @@ pub fn manager_uid_from_packages_list() -> Option<u32> {
 
 /// Strip any package_config entry for the manager itself.
 ///
-/// Hide modules write "me.stars01.mobius,1,0,..." exclude lines (the renamed
+/// Hide modules write "me.starsovo.mobius,1,0,..." exclude lines (the renamed
 /// package is not in their known-manager lists). The kernel's supercall hook
 /// drops excluded callers BEFORE the trusted-manager check, so a single line
 /// in this file bricks the whole manager. Call this before the post-fs-data

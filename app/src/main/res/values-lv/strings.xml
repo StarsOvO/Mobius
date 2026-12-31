@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Saglabāt</string>
     <string name="settings_mirror_remove">Noņemt</string>
     <string name="settings_mirror_note">Spoguļi ātri pazūd; pārbaudi pirms paļaušanās. Caur tiem lejupielādē tikai publiskus resursus.</string>
+    <string name="susfs_title">Paslēpšana kodola līmenī (SUSFS)</string>
+    <string name="susfs_state_current">Stāvoklis: %1$s</string>
+    <string name="susfs_state_loaded">Ielādēts</string>
+    <string name="susfs_state_deployed">Izvietots, ielādēsies pēc pārstartēšanas</string>
+    <string name="susfs_state_disabled">Atspējots</string>
+    <string name="susfs_state_unknown">Nezināms</string>
+    <string name="susfs_state_external">Padevās ārējam KPM (%1$s)</string>
+    <string name="susfs_state_failed">Ielādes kļūda: %1$s</string>
+    <string name="susfs_external_module">lietotāja instalēts SUSFS modulis</string>
+    <string name="susfs_boot_hint">Slēdzis attiecas tikai uz nākamo palaišanu. Ielieciet kodolam atbilstošu susfs.kpm mapē /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS ieslēgts nākamajai palaišanai</string>
+    <string name="susfs_disabled_toast">SUSFS izslēgts nākamajai palaišanai</string>
+    <string name="susfs_module_hint_title">Moduļa fails</string>
+    <string name="susfs_module_hint">SUSFS moduļi ir atkarīgi no kodola versijas: ielieciet atbilstošu susfs.kpm mapē /data/adb/ap/bin/ (automātiski izvieto /data/adb/ap/kpm/susfs/).</string>
 </resources>

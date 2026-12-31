@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Opslaan</string>
     <string name="settings_mirror_remove">Verwijderen</string>
     <string name="settings_mirror_note">Mirrors verdwijnen snel; test eerst. Alleen openbare bronnen worden erdoor geladen.</string>
+    <string name="susfs_title">Verbergen op kernelniveau (SUSFS)</string>
+    <string name="susfs_state_current">Status: %1$s</string>
+    <string name="susfs_state_loaded">Geladen</string>
+    <string name="susfs_state_deployed">Uitgerold, laadt na herstart</string>
+    <string name="susfs_state_disabled">Uitgeschakeld</string>
+    <string name="susfs_state_unknown">Onbekend</string>
+    <string name="susfs_state_external">Wek voor extern KPM (%1$s)</string>
+    <string name="susfs_state_failed">Laden mislukt: %1$s</string>
+    <string name="susfs_external_module">door gebruiker geïnstalleerde SUSFS-module</string>
+    <string name="susfs_boot_hint">De schakelaar geldt alleen voor de volgende start. Leg een kernel-passend susfs.kpm in /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS ingeschakeld voor de volgende start</string>
+    <string name="susfs_disabled_toast">SUSFS uitgeschakeld voor de volgende start</string>
+    <string name="susfs_module_hint_title">Modulebestand</string>
+    <string name="susfs_module_hint">SUSFS-modules zijn kernelversie-specifiek: leg een passend susfs.kpm in /data/adb/ap/bin/ (wordt automatisch uitgerold naar /data/adb/ap/kpm/susfs/).</string>
 </resources>

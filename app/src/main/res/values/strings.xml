@@ -469,4 +469,18 @@
     <string name="online_type_zygisk">Zygisk</string>
     <string name="online_type_apm">APM</string>
     <string name="online_source_label">Source: %1$s</string>
+    <string name="susfs_title">Kernel-level hiding (SUSFS)</string>
+    <string name="susfs_state_current">State: %1$s</string>
+    <string name="susfs_state_loaded">Loaded</string>
+    <string name="susfs_state_deployed">Deployed, loads after reboot</string>
+    <string name="susfs_state_disabled">Disabled</string>
+    <string name="susfs_state_unknown">Unknown</string>
+    <string name="susfs_state_external">Stepped aside for external KPM (%1$s)</string>
+    <string name="susfs_state_failed">Load failed: %1$s</string>
+    <string name="susfs_external_module">user-installed SUSFS module</string>
+    <string name="susfs_boot_hint">The switch only affects the next boot. Put a kernel-matched susfs.kpm into /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS enabled for the next boot</string>
+    <string name="susfs_disabled_toast">SUSFS disabled for the next boot</string>
+    <string name="susfs_module_hint_title">Module binary</string>
+    <string name="susfs_module_hint">SUSFS modules are kernel-version specific: place a matching susfs.kpm into /data/adb/ap/bin/ (it is deployed to /data/adb/ap/kpm/susfs/ automatically).</string>
 </resources>

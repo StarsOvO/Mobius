@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Зберегти</string>
     <string name="settings_mirror_remove">Видалити</string>
     <string name="settings_mirror_note">Дзеркала швидко стають недоступними; перевіряйте перед використанням. Через них завантажуються лише публічні ресурси.</string>
+    <string name="susfs_title">Приховування на рівні ядра (SUSFS)</string>
+    <string name="susfs_state_current">Стан: %1$s</string>
+    <string name="susfs_state_loaded">Завантажено</string>
+    <string name="susfs_state_deployed">Розгорнуто, завантажиться після перезавантаження</string>
+    <string name="susfs_state_disabled">Вимкнено</string>
+    <string name="susfs_state_unknown">Невідомо</string>
+    <string name="susfs_state_external">Перступив зовнішньому KPM (%1$s)</string>
+    <string name="susfs_state_failed">Помилка завантаження: %1$s</string>
+    <string name="susfs_external_module">SUSFS-модуль, встановлений користувачем</string>
+    <string name="susfs_boot_hint">Перемикач діє лише на наступне завантаження. Покладіть відповідний ядру susfs.kpm у /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS увімкнено з наступного завантаження</string>
+    <string name="susfs_disabled_toast">SUSFS вимкнено з наступного завантаження</string>
+    <string name="susfs_module_hint_title">Файл модуля</string>
+    <string name="susfs_module_hint">Модулі SUSFS залежать від версії ядра: покладіть відповідний susfs.kpm у /data/adb/ap/bin/ (автоматично розгортається в /data/adb/ap/kpm/susfs/).</string>
 </resources>

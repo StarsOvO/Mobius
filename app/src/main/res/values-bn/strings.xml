@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">সংরক্ষণ</string>
     <string name="settings_mirror_remove">সরান</string>
     <string name="settings_mirror_note">মিরর দ্রুত বন্ধ হয়; নির্ভর করার আগে পরীক্ষা করুন। শুধু পাবলিক রিসোর্স আনা হয়।</string>
+    <string name="susfs_title">কার্নেল-স্তরের লুকানো (SUSFS)</string>
+    <string name="susfs_state_current">অবস্থা: %1$s</string>
+    <string name="susfs_state_loaded">লোড হয়েছে</string>
+    <string name="susfs_state_deployed">স্থাপিত, রিবুটের পরে লোড হবে</string>
+    <string name="susfs_state_disabled">নিষ্ক্রিয়</string>
+    <string name="susfs_state_unknown">অজানা</string>
+    <string name="susfs_state_external">বাহ্যিক KPM-কে ছেড়ে দিয়েছে (%1$s)</string>
+    <string name="susfs_state_failed">লোড ব্যর্থ: %1$s</string>
+    <string name="susfs_external_module">ব্যবহারকারী ইনস্টল করা SUSFS মডিউল</string>
+    <string name="susfs_boot_hint">সুইচ শুধু পরের বুটে প্রযোজ্য। কার্নেলের সাথে মেলে এমন susfs.kpm /data/adb/ap/bin/-এ রাখুন</string>
+    <string name="susfs_enabled_toast">পরের বুটের জন্য SUSFS সক্রিয় হয়েছে</string>
+    <string name="susfs_disabled_toast">পরের বুটের জন্য SUSFS নিষ্ক্রিয় হয়েছে</string>
+    <string name="susfs_module_hint_title">মডিউল ফাইল</string>
+    <string name="susfs_module_hint">SUSFS মডিউল কার্নেল সংস্করণনির্ভর: মেলে এমন susfs.kpm /data/adb/ap/bin/-এ রাখুন (স্বয়ংক্রিয়ভাবে /data/adb/ap/kpm/susfs/-এ স্থাপিত হয়)।</string>
 </resources>

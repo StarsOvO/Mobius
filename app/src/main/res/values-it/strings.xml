@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Salva</string>
     <string name="settings_mirror_remove">Rimuovi</string>
     <string name="settings_mirror_note">I mirror diventano obsoleti in fretta; prova prima di fidarti. Vengono scaricate solo risorse pubbliche.</string>
+    <string name="susfs_title">Nascosto a livello kernel (SUSFS)</string>
+    <string name="susfs_state_current">Stato: %1$s</string>
+    <string name="susfs_state_loaded">Caricato</string>
+    <string name="susfs_state_deployed">Distribuito, si caricherà al riavvio</string>
+    <string name="susfs_state_disabled">Disabilitato</string>
+    <string name="susfs_state_unknown">Sconosciuto</string>
+    <string name="susfs_state_external">Ha ceduto a un KPM esterno (%1$s)</string>
+    <string name="susfs_state_failed">Caricamento non riuscito: %1$s</string>
+    <string name="susfs_external_module">modulo SUSFS installato dall\'utente</string>
+    <string name="susfs_boot_hint">L\'interruttore vale solo per il prossimo avvio. Metti un susfs.kpm adatto al kernel in /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS abilitato per il prossimo avvio</string>
+    <string name="susfs_disabled_toast">SUSFS disabilitato per il prossimo avvio</string>
+    <string name="susfs_module_hint_title">File del modulo</string>
+    <string name="susfs_module_hint">I moduli SUSFS sono legati alla versione del kernel: metti un susfs.kpm compatibile in /data/adb/ap/bin/ (viene distribuito automaticamente in /data/adb/ap/kpm/susfs/).</string>
 </resources>

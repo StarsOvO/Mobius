@@ -407,4 +407,18 @@
     <string name="settings_mirror_add_confirm">Saxla</string>
     <string name="settings_mirror_remove">Sil</string>
     <string name="settings_mirror_note">Güzgülər tez bağlanır; etibar etməzdən əvvəl test edin. Yalnız ictimai resurslar çəkilir.</string>
+    <string name="susfs_title">Nüvə səviyyəsində gizlədilmə (SUSFS)</string>
+    <string name="susfs_state_current">Vəziyyət: %1$s</string>
+    <string name="susfs_state_loaded">Yükləndi</string>
+    <string name="susfs_state_deployed">Yerləşdirildi, yenidən başlatmadan sonra yüklənəcək</string>
+    <string name="susfs_state_disabled">Söndürülüb</string>
+    <string name="susfs_state_unknown">Bilinmir</string>
+    <string name="susfs_state_external">Xarici KPM-ə güzüşt etdi (%1$s)</string>
+    <string name="susfs_state_failed">Yükləmə xətası: %1$s</string>
+    <string name="susfs_external_module">istifadəçi tərəfindən quraşdırılmış SUSFS modulu</string>
+    <string name="susfs_boot_hint">Açar yalnız növbəti yüklənməyə təsir edir. Nüvəyə uyğun susfs.kpm faylını /data/adb/ap/bin/ içinə qoyun</string>
+    <string name="susfs_enabled_toast">SUSFS növbəti yüklənmə üçün aktivləşdirildi</string>
+    <string name="susfs_disabled_toast">SUSFS növbəti yüklənmə üçün söndürüldü</string>
+    <string name="susfs_module_hint_title">Modul faylı</string>
+    <string name="susfs_module_hint">SUSFS modulları nüvə versiyasına uyğundur: uyğun susfs.kpm faylını /data/adb/ap/bin/ içinə qoyun (avtomatik olaraq /data/adb/ap/kpm/susfs/ yerləşdirilir).</string>
 </resources>

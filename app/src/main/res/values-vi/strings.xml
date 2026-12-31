@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Lưu</string>
     <string name="settings_mirror_remove">Xóa bỏ</string>
     <string name="settings_mirror_note">Mirror hay mất nhanh; kiểm tra trước khi tin dùng. Chỉ tải tài nguyên công khai qua chúng.</string>
+    <string name="susfs_title">Che giấu cấp kernel (SUSFS)</string>
+    <string name="susfs_state_current">Trạng thái: %1$s</string>
+    <string name="susfs_state_loaded">Đã tải</string>
+    <string name="susfs_state_deployed">Đã triển khai, sẽ tải sau khi khởi động lại</string>
+    <string name="susfs_state_disabled">Đã tắt</string>
+    <string name="susfs_state_unknown">Không rõ</string>
+    <string name="susfs_state_external">Nhường chỗ cho KPM bên ngoài (%1$s)</string>
+    <string name="susfs_state_failed">Tải thất bại: %1$s</string>
+    <string name="susfs_external_module">mô-đun SUSFS do người dùng cài</string>
+    <string name="susfs_boot_hint">Công tắc chỉ ảnh hưởng lần khởi động tiếp theo. Đặt susfs.kpm khớp kernel vào /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">Đã bật SUSFS cho lần khởi động tới</string>
+    <string name="susfs_disabled_toast">Đã tắt SUSFS cho lần khởi động tới</string>
+    <string name="susfs_module_hint_title">Tệp mô-đun</string>
+    <string name="susfs_module_hint">Mô-đun SUSFS gắn với phiên bản kernel: đặt susfs.kpm phù hợp vào /data/adb/ap/bin/ (tự động triển khai tới /data/adb/ap/kpm/susfs/).</string>
 </resources>

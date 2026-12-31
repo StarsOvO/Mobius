@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Zapisz</string>
     <string name="settings_mirror_remove">Usuń</string>
     <string name="settings_mirror_note">Lustra szybko wygasają; przetestuj przed użyciem. Pobierają tylko publiczne zasoby.</string>
+    <string name="susfs_title">Ukrywanie na poziomie jądra (SUSFS)</string>
+    <string name="susfs_state_current">Stan: %1$s</string>
+    <string name="susfs_state_loaded">Załadowany</string>
+    <string name="susfs_state_deployed">Wdrożony, załaduje się po restarcie</string>
+    <string name="susfs_state_disabled">Wyłączony</string>
+    <string name="susfs_state_unknown">Nieznany</string>
+    <string name="susfs_state_external">Ustąpił zewnętrznemu KPM (%1$s)</string>
+    <string name="susfs_state_failed">Błąd ładowania: %1$s</string>
+    <string name="susfs_external_module">moduł SUSFS zainstalowany przez użytkownika</string>
+    <string name="susfs_boot_hint">Przełącznik dotyczy tylko następnego startu. Umieść pasujący do jądra susfs.kpm w /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS włączony od następnego startu</string>
+    <string name="susfs_disabled_toast">SUSFS wyłączony od następnego startu</string>
+    <string name="susfs_module_hint_title">Plik modułu</string>
+    <string name="susfs_module_hint">Moduły SUSFS są związane z wersją jądra: umieść pasujący susfs.kpm w /data/adb/ap/bin/ (wdrażany automatycznie do /data/adb/ap/kpm/susfs/).</string>
 </resources>

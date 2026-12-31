@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Spremi</string>
     <string name="settings_mirror_remove">Ukloni</string>
     <string name="settings_mirror_note">Zrcala brzo nestaju; testirajte prije pouzdanja. Kroz njih se preuzimaju samo javni resursi.</string>
+    <string name="susfs_title">Sakrivanje na razini jezgre (SUSFS)</string>
+    <string name="susfs_state_current">Stanje: %1$s</string>
+    <string name="susfs_state_loaded">Učitano</string>
+    <string name="susfs_state_deployed">Postavljeno, učitava se nakon ponovnog pokretanja</string>
+    <string name="susfs_state_disabled">Onemogućeno</string>
+    <string name="susfs_state_unknown">Nepoznato</string>
+    <string name="susfs_state_external">Ustupio vanjskom KPM-u (%1$s)</string>
+    <string name="susfs_state_failed">Učitavanje nije uspjelo: %1$s</string>
+    <string name="susfs_external_module">SUSFS modul instaliran od korisnika</string>
+    <string name="susfs_boot_hint">Sklopka utječe samo na sljedeće pokretanje. Stavite susfs.kpm koji odgovara jezgri u /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS omogućen za sljedeće pokretanje</string>
+    <string name="susfs_disabled_toast">SUSFS onemogućen za sljedeće pokretanje</string>
+    <string name="susfs_module_hint_title">Datoteka modula</string>
+    <string name="susfs_module_hint">SUSFS moduli ovise o verziji jezgre: stavite odgovarajući susfs.kpm u /data/adb/ap/bin/ (automatski se postavlja u /data/adb/ap/kpm/susfs/).</string>
 </resources>

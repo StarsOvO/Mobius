@@ -104,7 +104,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "me.stars01.mobius"
+        applicationId = "me.starsovo.mobius"
         minSdk = androidMinSdkVersion
         targetSdk = androidTargetSdkVersion
         versionCode = managerVersionCode
@@ -328,7 +328,7 @@ tasks.register<Copy>("mergeScripts") {
 }
 
 // Mobius ships a custom kpimg whose trusted-manager table contains
-// me.stars01.mobius. It is built by scripts/build-kpimg.sh from the pinned
+// me.starsovo.mobius. It is built by scripts/build-kpimg.sh from the pinned
 // KernelPatch 0.14.0 source and must not be replaced by the stock download.
 tasks.getByName("preBuild").dependsOn(
     "downloadKptools",

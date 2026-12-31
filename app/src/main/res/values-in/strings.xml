@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Simpan</string>
     <string name="settings_mirror_remove">Hapus</string>
     <string name="settings_mirror_note">Cermin cepat mati; uji sebelum mengandalkan. Hanya sumber daya publik yang diunduh lewatnya.</string>
+    <string name="susfs_title">Penyembunyian tingkat kernel (SUSFS)</string>
+    <string name="susfs_state_current">Status: %1$s</string>
+    <string name="susfs_state_loaded">Dimuat</string>
+    <string name="susfs_state_deployed">Diterapkan, akan dimuat setelah reboot</string>
+    <string name="susfs_state_disabled">Dimatikan</string>
+    <string name="susfs_state_unknown">Tidak diketahui</string>
+    <string name="susfs_state_external">Mengalah ke KPM eksternal (%1$s)</string>
+    <string name="susfs_state_failed">Gagal dimuat: %1$s</string>
+    <string name="susfs_external_module">modul SUSFS yang dipasang pengguna</string>
+    <string name="susfs_boot_hint">Sakelar hanya berlaku untuk boot berikutnya. Letakkan susfs.kpm yang cocok dengan kernel di /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS diaktifkan untuk boot berikutnya</string>
+    <string name="susfs_disabled_toast">SUSFS dimatikan untuk boot berikutnya</string>
+    <string name="susfs_module_hint_title">File modul</string>
+    <string name="susfs_module_hint">Modul SUSFS spesifik per versi kernel: letakkan susfs.kpm yang cocok di /data/adb/ap/bin/ (otomatis diterapkan ke /data/adb/ap/kpm/susfs/).</string>
 </resources>

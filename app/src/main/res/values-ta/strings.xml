@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">சேமி</string>
     <string name="settings_mirror_remove">நீக்கு</string>
     <string name="settings_mirror_note">கண்ணாடிகள் விரைவில் முடங்கும்; நம்புவதற்கு முன் சோதிக்கவும். அவற்றின் வழியாக பொது வளங்கள் மட்டுமே எடுக்கப்படும்.</string>
+    <string name="susfs_title">கெர்னல்-நிலை மறைப்பு (SUSFS)</string>
+    <string name="susfs_state_current">நிலை: %1$s</string>
+    <string name="susfs_state_loaded">ஏற்றப்பட்டது</string>
+    <string name="susfs_state_deployed">பரப்பப்பட்டது, மறுதொடக்கத்திற்குப் பிறகு ஏற்றப்படும்</string>
+    <string name="susfs_state_disabled">முடக்கப்பட்டது</string>
+    <string name="susfs_state_unknown">தெரியவில்லை</string>
+    <string name="susfs_state_external">வெளி KPM-க்கு வழங்கியது (%1$s)</string>
+    <string name="susfs_state_failed">ஏற்ற தோல்வி: %1$s</string>
+    <string name="susfs_external_module">பயனர் நிறுவிய SUSFS தொகுதி</string>
+    <string name="susfs_boot_hint">மாற்றி அடுத்த தொடக்கத்திற்கே பொருந்தும். கெர்னலுக்கு பொருந்தும் susfs.kpm ஐ /data/adb/ap/bin/-இல் வைக்கவும்</string>
+    <string name="susfs_enabled_toast">SUSFS அடுத்த தொடக்கத்திற்கு இயக்கப்பட்டது</string>
+    <string name="susfs_disabled_toast">SUSFS அடுத்த தொடக்கத்திற்கு முடக்கப்பட்டது</string>
+    <string name="susfs_module_hint_title">தொகுதி கோப்பு</string>
+    <string name="susfs_module_hint">SUSFS தொகுதிகள் கெர்னல் பதிப்பைச் சார்ந்தவை: பொருந்தும் susfs.kpm ஐ /data/adb/ap/bin/-இல் வைக்கவும் (தானாக /data/adb/ap/kpm/susfs/-க்கு பரப்பப்படும்).</string>
 </resources>

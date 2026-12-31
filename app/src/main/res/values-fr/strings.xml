@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Enregistrer</string>
     <string name="settings_mirror_remove">Retirer</string>
     <string name="settings_mirror_note">Les miroirs deviennent vite obsolètes ; testez avant de vous y fier. Seules des ressources publiques y transitent.</string>
+    <string name="susfs_title">Masquage au niveau noyau (SUSFS)</string>
+    <string name="susfs_state_current">État : %1$s</string>
+    <string name="susfs_state_loaded">Chargé</string>
+    <string name="susfs_state_deployed">Déployé, chargera après redémarrage</string>
+    <string name="susfs_state_disabled">Désactivé</string>
+    <string name="susfs_state_unknown">Inconnu</string>
+    <string name="susfs_state_external">A cédé la place à un KPM externe (%1$s)</string>
+    <string name="susfs_state_failed">Échec du chargement : %1$s</string>
+    <string name="susfs_external_module">module SUSFS installé par l\'utilisateur</string>
+    <string name="susfs_boot_hint">L\'interrupteur n\'affecte que le prochain démarrage. Placez un susfs.kpm correspondant au noyau dans /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS activé pour le prochain démarrage</string>
+    <string name="susfs_disabled_toast">SUSFS désactivé pour le prochain démarrage</string>
+    <string name="susfs_module_hint_title">Fichier du module</string>
+    <string name="susfs_module_hint">Les modules SUSFS dépendent de la version du noyau : placez un susfs.kpm adapté dans /data/adb/ap/bin/ (il est déployé automatiquement vers /data/adb/ap/kpm/susfs/).</string>
 </resources>

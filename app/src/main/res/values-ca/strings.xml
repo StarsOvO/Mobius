@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Desa</string>
     <string name="settings_mirror_remove">Treu</string>
     <string name="settings_mirror_note">Els miralls caduquen ràpid; proveu-los abans de confiar-hi. Només s\'hi baixen recursos públics.</string>
+    <string name="susfs_title">Ocultació a nivell de kernel (SUSFS)</string>
+    <string name="susfs_state_current">Estat: %1$s</string>
+    <string name="susfs_state_loaded">Carregat</string>
+    <string name="susfs_state_deployed">Desplegat, es carregarà en reiniciar</string>
+    <string name="susfs_state_disabled">Desactivat</string>
+    <string name="susfs_state_unknown">Desconegut</string>
+    <string name="susfs_state_external">Ha cedit a un KPM extern (%1$s)</string>
+    <string name="susfs_state_failed">Error en carregar: %1$s</string>
+    <string name="susfs_external_module">mòdul SUSFS instal·lat per l\'usuari</string>
+    <string name="susfs_boot_hint">L\'interruptor només afecta el proper arrencada. Poseu un susfs.kpm adequat al kernel a /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS activat per al proper arrencada</string>
+    <string name="susfs_disabled_toast">SUSFS desactivat per al proper arrencada</string>
+    <string name="susfs_module_hint_title">Fitxer del mòdul</string>
+    <string name="susfs_module_hint">Els mòduls SUSFS són específics per versió de kernel: poseu un susfs.kpm compatible a /data/adb/ap/bin/ (es desplega automàticament a /data/adb/ap/kpm/susfs/).</string>
 </resources>

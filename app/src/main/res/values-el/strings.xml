@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Αποθήκευση</string>
     <string name="settings_mirror_remove">Αφαίρεση</string>
     <string name="settings_mirror_note">Τα mirror καταργούνται γρήγορα· δοκιμάστε πριν βασιστείτε. Μέσω αυτών λαμβάνονται μόνο δημόσιοι πόροι.</string>
+    <string name="susfs_title">Απόκρυψη σε επίπεδο πυρήνα (SUSFS)</string>
+    <string name="susfs_state_current">Κατάσταση: %1$s</string>
+    <string name="susfs_state_loaded">Φορτώθηκε</string>
+    <string name="susfs_state_deployed">Αναπτύχθηκε, θα φορτώσει μετά από επανεκκίνηση</string>
+    <string name="susfs_state_disabled">Απενεργοποιημένο</string>
+    <string name="susfs_state_unknown">Άγνωστο</string>
+    <string name="susfs_state_external">Παραχώρησε σε εξωτερικό KPM (%1$s)</string>
+    <string name="susfs_state_failed">Αποτυχία φόρτωσης: %1$s</string>
+    <string name="susfs_external_module">SUSFS module εγκατεστημένο από τον χρήστη</string>
+    <string name="susfs_boot_hint">Ο διακόπτης αφορά μόνο την επόμενη εκκίνηση. Βάλτε susfs.kpm συμβατό με τον πυρήνα στο /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS ενεργοποιήθηκε για την επόμενη εκκίνηση</string>
+    <string name="susfs_disabled_toast">SUSFS απενεργοποιήθηκε για την επόμενη εκκίνηση</string>
+    <string name="susfs_module_hint_title">Αρχείο module</string>
+    <string name="susfs_module_hint">Τα module SUSFS εξαρτώνται από την έκδοση του πυρήνα: βάλτε συμβατό susfs.kpm στο /data/adb/ap/bin/ (αναπτύσσεται αυτόματα στο /data/adb/ap/kpm/susfs/).</string>
 </resources>

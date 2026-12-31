@@ -407,4 +407,18 @@
     <string name="settings_mirror_add_confirm">Salvează</string>
     <string name="settings_mirror_remove">Elimină</string>
     <string name="settings_mirror_note">Mirror-urile expiră repede; testați înainte de a vă baza pe ele. Prin ele se descarcă doar resurse publice.</string>
+    <string name="susfs_title">Ascundere la nivel de kernel (SUSFS)</string>
+    <string name="susfs_state_current">Stare: %1$s</string>
+    <string name="susfs_state_loaded">Încărcat</string>
+    <string name="susfs_state_deployed">Implementat, se încarcă după repornire</string>
+    <string name="susfs_state_disabled">Dezactivat</string>
+    <string name="susfs_state_unknown">Necunoscut</string>
+    <string name="susfs_state_external">A cedat loc unui KPM extern (%1$s)</string>
+    <string name="susfs_state_failed">Încărcare eșuată: %1$s</string>
+    <string name="susfs_external_module">modul SUSFS instalat de utilizator</string>
+    <string name="susfs_boot_hint">Comutatorul afectează doar următoarea pornire. Pune un susfs.kpm potrivit kernelului în /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS activat pentru următoarea pornire</string>
+    <string name="susfs_disabled_toast">SUSFS dezactivat pentru următoarea pornire</string>
+    <string name="susfs_module_hint_title">Fișierul modulului</string>
+    <string name="susfs_module_hint">Modulele SUSFS depind de versiunea kernelului: pune un susfs.kpm compatibil în /data/adb/ap/bin/ (se implementează automat în /data/adb/ap/kpm/susfs/).</string>
 </resources>

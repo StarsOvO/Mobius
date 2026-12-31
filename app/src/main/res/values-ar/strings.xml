@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">حفظ</string>
     <string name="settings_mirror_remove">إزالة</string>
     <string name="settings_mirror_note">المرايا تتوقف بسرعة؛ جرّب قبل الاعتماد عليها. تُجلب عبرها الموارد العامة فقط.</string>
+    <string name="susfs_title">إخفاء على مستوى النواة (SUSFS)</string>
+    <string name="susfs_state_current">الحالة: %1$s</string>
+    <string name="susfs_state_loaded">محمّل</string>
+    <string name="susfs_state_deployed">مُعدّ، سيُحمّل بعد إعادة التشغيل</string>
+    <string name="susfs_state_disabled">معطّل</string>
+    <string name="susfs_state_unknown">غير معروف</string>
+    <string name="susfs_state_external">تنازل لـ KPM خارجي (%1$s)</string>
+    <string name="susfs_state_failed">فشل التحميل: %1$s</string>
+    <string name="susfs_external_module">وحدة SUSFS مثبتة من المستخدم</string>
+    <string name="susfs_boot_hint">المفتاح يؤثر على التشغيل القادم فقط. ضع susfs.kpm مطابقًا للنواة في /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">تم تفعيل SUSFS للتشغيل القادم</string>
+    <string name="susfs_disabled_toast">تم تعطيل SUSFS للتشغيل القادم</string>
+    <string name="susfs_module_hint_title">ملف الوحدة</string>
+    <string name="susfs_module_hint">وحدات SUSFS مرتبطة بإصدار النواة: ضع susfs.kpm مطابقًا في /data/adb/ap/bin/ (يُنشر تلقائيًا في /data/adb/ap/kpm/susfs/).</string>
 </resources>

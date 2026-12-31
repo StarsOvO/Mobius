@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Lagre</string>
     <string name="settings_mirror_remove">Fjern</string>
     <string name="settings_mirror_note">Speil forsvinner raskt; test før du stoler på dem. Kun offentlige ressurser hentes via dem.</string>
+    <string name="susfs_title">Skjuling på kjernenivå (SUSFS)</string>
+    <string name="susfs_state_current">Tilstand: %1$s</string>
+    <string name="susfs_state_loaded">Lastet</string>
+    <string name="susfs_state_deployed">Utrullet, lastes etter omstart</string>
+    <string name="susfs_state_disabled">Deaktivert</string>
+    <string name="susfs_state_unknown">Ukjent</string>
+    <string name="susfs_state_external">Vek for ekstern KPM (%1$s)</string>
+    <string name="susfs_state_failed">Lasting mislyktes: %1$s</string>
+    <string name="susfs_external_module">brukerinstallert SUSFS-modul</string>
+    <string name="susfs_boot_hint">Bryteren gjelder kun neste start. Legg en kjernenmatchende susfs.kpm i /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS aktivert for neste start</string>
+    <string name="susfs_disabled_toast">SUSFS deaktivert for neste start</string>
+    <string name="susfs_module_hint_title">Modulfil</string>
+    <string name="susfs_module_hint">SUSFS-moduler er kjernenversjonsspesifikke: legg en matchende susfs.kpm i /data/adb/ap/bin/ (utrulles automatisk til /data/adb/ap/kpm/susfs/).</string>
 </resources>

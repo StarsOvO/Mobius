@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Mentés</string>
     <string name="settings_mirror_remove">Eltávolítás</string>
     <string name="settings_mirror_note">A tükrök gyorsan megszűnnek; használat előtt tesztelje. Csak nyilvános erőforrások töltődnek le rajtuk keresztül.</string>
+    <string name="susfs_title">Rejtés kernel szinten (SUSFS)</string>
+    <string name="susfs_state_current">Állapot: %1$s</string>
+    <string name="susfs_state_loaded">Betöltve</string>
+    <string name="susfs_state_deployed">Kihelyezve, újraindítás után töltődik</string>
+    <string name="susfs_state_disabled">Kikapcsolva</string>
+    <string name="susfs_state_unknown">Ismeretlen</string>
+    <string name="susfs_state_external">Külső KPM-nek adott helyet (%1$s)</string>
+    <string name="susfs_state_failed">Betöltés sikertelen: %1$s</string>
+    <string name="susfs_external_module">felhasználó által telepített SUSFS modul</string>
+    <string name="susfs_boot_hint">A kapcsoló csak a következő indításra hat. Tegyél kernelhez illő susfs.kpm-t a /data/adb/ap/bin/ mappába</string>
+    <string name="susfs_enabled_toast">SUSFS engedélyezve a következő indításhoz</string>
+    <string name="susfs_disabled_toast">SUSFS letiltva a következő indításhoz</string>
+    <string name="susfs_module_hint_title">Modulfájl</string>
+    <string name="susfs_module_hint">A SUSFS modulok kernelverzió-függőek: tegyél megfelelő susfs.kpm-t a /data/adb/ap/bin/ mappába (automatikusan a /data/adb/ap/kpm/susfs/ útvonalra kerül).</string>
 </resources>

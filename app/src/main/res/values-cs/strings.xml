@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Uložit</string>
     <string name="settings_mirror_remove">Odebrat</string>
     <string name="settings_mirror_note">Zrcadla rychle mizí; před použitím otestujte. Stahují se jen veřejné zdroje.</string>
+    <string name="susfs_title">Skrývání na úrovni jádra (SUSFS)</string>
+    <string name="susfs_state_current">Stav: %1$s</string>
+    <string name="susfs_state_loaded">Načteno</string>
+    <string name="susfs_state_deployed">Nasazeno, načte se po restartu</string>
+    <string name="susfs_state_disabled">Zakázáno</string>
+    <string name="susfs_state_unknown">Neznámé</string>
+    <string name="susfs_state_external">Ustoupil externímu KPM (%1$s)</string>
+    <string name="susfs_state_failed">Načtení selhalo: %1$s</string>
+    <string name="susfs_external_module">uživatelem nainstalovaný SUSFS modul</string>
+    <string name="susfs_boot_hint">Přepínač platí jen pro další start. Umístěte kernelu odpovídající susfs.kpm do /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS povolen pro další start</string>
+    <string name="susfs_disabled_toast">SUSFS zakázán pro další start</string>
+    <string name="susfs_module_hint_title">Soubor modulu</string>
+    <string name="susfs_module_hint">SUSFS moduly jsou vázané na verzi jádra: umístěte odpovídající susfs.kpm do /data/adb/ap/bin/ (automaticky se nasadí do /data/adb/ap/kpm/susfs/).</string>
 </resources>

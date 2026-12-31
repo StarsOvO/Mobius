@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">Salvar</string>
     <string name="settings_mirror_remove">Remover</string>
     <string name="settings_mirror_note">Espelhos ficam indisponíveis rápido; teste antes de confiar. Só recursos públicos passam por eles.</string>
+    <string name="susfs_title">Ocultação em nível de kernel (SUSFS)</string>
+    <string name="susfs_state_current">Estado: %1$s</string>
+    <string name="susfs_state_loaded">Carregado</string>
+    <string name="susfs_state_deployed">Implantado, carrega após reiniciar</string>
+    <string name="susfs_state_disabled">Desativado</string>
+    <string name="susfs_state_unknown">Desconhecido</string>
+    <string name="susfs_state_external">Cedeu a um KPM externo (%1$s)</string>
+    <string name="susfs_state_failed">Falha ao carregar: %1$s</string>
+    <string name="susfs_external_module">módulo SUSFS instalado pelo usuário</string>
+    <string name="susfs_boot_hint">A chave afeta apenas a próxima inicialização. Coloque um susfs.kpm compatível com o kernel em /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS ativado para a próxima inicialização</string>
+    <string name="susfs_disabled_toast">SUSFS desativado para a próxima inicialização</string>
+    <string name="susfs_module_hint_title">Binário do módulo</string>
+    <string name="susfs_module_hint">Módulos SUSFS são específicos por versão de kernel: coloque um susfs.kpm compatível em /data/adb/ap/bin/ (é implantado automaticamente em /data/adb/ap/kpm/susfs/).</string>
 </resources>

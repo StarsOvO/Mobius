@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Simpen</string>
     <string name="settings_mirror_remove">Copot</string>
     <string name="settings_mirror_note">Mirror gampang mati; tes dhisik sadurung nyandhek. Mung sumber umum sing diundhuh.</string>
+    <string name="susfs_title">Ndhelikake ing level kernel (SUSFS)</string>
+    <string name="susfs_state_current">Status: %1$s</string>
+    <string name="susfs_state_loaded">Dimuat</string>
+    <string name="susfs_state_deployed">Dipasang, bakal dimuat sawise boot maneh</string>
+    <string name="susfs_state_disabled">Mateni</string>
+    <string name="susfs_state_unknown">Ora dikenal</string>
+    <string name="susfs_state_external">Menehi papan menyang KPM eksternal (%1$s)</string>
+    <string name="susfs_state_failed">Gagal dimuat: %1$s</string>
+    <string name="susfs_external_module">modhul SUSFS sing diinstal pangguna</string>
+    <string name="susfs_boot_hint">Saklar mung kanggo boot sabanjure. Rentrekna susfs.kpm sing cocog karo kernel ing /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS diaktifake kanggo boot sabanjure</string>
+    <string name="susfs_disabled_toast">SUSFS dimateni kanggo boot sabanjure</string>
+    <string name="susfs_module_hint_title">File modhul</string>
+    <string name="susfs_module_hint">Modhul SUSFS gumantung versi kernel: rentrekna susfs.kpm sing cocog ing /data/adb/ap/bin/ (otomatis dipasang ing /data/adb/ap/kpm/susfs/).</string>
 </resources>

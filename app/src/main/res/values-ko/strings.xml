@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">저장</string>
     <string name="settings_mirror_remove">제거</string>
     <string name="settings_mirror_note">미러는 금방 닫히기도 합니다. 사용 전 테스트하세요. 공개 리소스만 가져옵니다.</string>
+    <string name="susfs_title">커널 레벨 숨김(SUSFS)</string>
+    <string name="susfs_state_current">상태: %1$s</string>
+    <string name="susfs_state_loaded">로드됨</string>
+    <string name="susfs_state_deployed">배치됨, 재부팅 후 로드</string>
+    <string name="susfs_state_disabled">비활성화</string>
+    <string name="susfs_state_unknown">알 수 없음</string>
+    <string name="susfs_state_external">외부 KPM에 양보(%1$s)</string>
+    <string name="susfs_state_failed">로드 실패: %1$s</string>
+    <string name="susfs_external_module">사용자가 설치한 SUSFS 모듈</string>
+    <string name="susfs_boot_hint">스위치는 다음 부팅에만 적용됩니다. 커널에 맞는 susfs.kpm을 /data/adb/ap/bin/에 넣어 주세요</string>
+    <string name="susfs_enabled_toast">SUSFS가 다음 부팅부터 활성화됩니다</string>
+    <string name="susfs_disabled_toast">SUSFS가 다음 부팅부터 비활성화됩니다</string>
+    <string name="susfs_module_hint_title">모듈 파일</string>
+    <string name="susfs_module_hint">SUSFS 모듈은 커널 버전 전용입니다. 맞는 susfs.kpm을 /data/adb/ap/bin/에 넣어 주세요(/data/adb/ap/kpm/susfs/로 자동 배치됩니다).</string>
 </resources>

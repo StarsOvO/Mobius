@@ -86,15 +86,25 @@ private fun injectionLabel(state: String, external: List<String>): String = when
     else -> state
 }
 
+/**
+ * Last known status, process-wide: entering Settings must render the switch
+ * in its real position immediately instead of replaying an off->on flip every
+ * time the page is (re)entered while the root shell query is in flight.
+ */
+private var lastKnownStatus by mutableStateOf<NekoZygiskStatus?>(null)
+
 @Composable
 fun NekoZygiskSection() {
     val snackbar = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf<NekoZygiskStatus?>(null) }
+    var status by remember { mutableStateOf(lastKnownStatus) }
     var busy by remember { mutableStateOf(false) }
 
     suspend fun refresh() {
-        status = readNekoZygiskStatus()
+        readNekoZygiskStatus()?.let {
+            status = it
+            lastKnownStatus = it
+        }
     }
 
     LaunchedEffect(Unit) { refresh() }

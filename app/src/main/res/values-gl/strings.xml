@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Gardar</string>
     <string name="settings_mirror_remove">Retirar</string>
     <string name="settings_mirror_note">Os espellos caducan axiña; probaos antes de confiar. Só se descargan recursos públicos a través deles.</string>
+    <string name="susfs_title">Agocho a nivel de kernel (SUSFS)</string>
+    <string name="susfs_state_current">Estado: %1$s</string>
+    <string name="susfs_state_loaded">Cargado</string>
+    <string name="susfs_state_deployed">Despregado, cargará tras reiniciar</string>
+    <string name="susfs_state_disabled">Desactivado</string>
+    <string name="susfs_state_unknown">Descoñecido</string>
+    <string name="susfs_state_external">Cedeu ante un KPM externo (%1$s)</string>
+    <string name="susfs_state_failed">Falhou a carga: %1$s</string>
+    <string name="susfs_external_module">módulo SUSFS instalado polo usuario</string>
+    <string name="susfs_boot_hint">O interruptor só afecta ao seguinte arranque. Poña un susfs.kpm axeitado ao kernel en /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS activado para o seguinte arranque</string>
+    <string name="susfs_disabled_toast">SUSFS desactivado para o seguinte arranque</string>
+    <string name="susfs_module_hint_title">Ficheiro do módulo</string>
+    <string name="susfs_module_hint">Os módulos SUSFS dependen da versión do kernel: poña un susfs.kpm compatible en /data/adb/ap/bin/ (desprégase automaticamente en /data/adb/ap/kpm/susfs/).</string>
 </resources>

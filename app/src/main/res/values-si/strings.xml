@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">සුරකින්න</string>
     <string name="settings_mirror_remove">ඉවත් කරන්න</string>
     <string name="settings_mirror_note">mirror ඉක්මනින් නැති වේ; විශ්වාස කිරීමට පෙර පරීක්ෂා කරන්න. පොදු සම්පත් පමණක් ලබා ගැනේ.</string>
+    <string name="susfs_title">කර්නල් මට්ටමේ සැඟවීම (SUSFS)</string>
+    <string name="susfs_state_current">තත්ත්වය: %1$s</string>
+    <string name="susfs_state_loaded">පූරණය විය</string>
+    <string name="susfs_state_deployed">ස්ථානගතයි, රීබූට් පසු පූරණය වේ</string>
+    <string name="susfs_state_disabled">අක්‍රීයයි</string>
+    <string name="susfs_state_unknown">නොදනී</string>
+    <string name="susfs_state_external">බාහිර KPM වෙත ඉඩ දුන්නේය (%1$s)</string>
+    <string name="susfs_state_failed">පූරණ අසාර්ථකයි: %1$s</string>
+    <string name="susfs_external_module">පරිශීලක ස්ථාපිත SUSFS මොඩියුලය</string>
+    <string name="susfs_boot_hint">ස්විචය බලපාන්නේ ඊළඟ බූට් එකට පමණි. කර්නලයට ගැළපෙන susfs.kpm එක /data/adb/ap/bin/ වෙත දමන්න</string>
+    <string name="susfs_enabled_toast">ඊළඟ බූට් එක සඳහා SUSFS සක්‍රීය කරන ලදී</string>
+    <string name="susfs_disabled_toast">ඊළඟ බූට් එක සඳහා SUSFS අක්‍රීය කරන ලදී</string>
+    <string name="susfs_module_hint_title">මොඩියුල ගොනුව</string>
+    <string name="susfs_module_hint">SUSFS මොඩියුල කර්නල් සංස්කරණයට විශේෂ වේ: ගැළපෙන susfs.kpm එක /data/adb/ap/bin/ වෙත දමන්න (ස්වයංක්‍රීයව /data/adb/ap/kpm/susfs/ වෙත ස්ථානගත වේ).</string>
 </resources>

@@ -87,6 +87,12 @@ enum Commands {
     /// Reload package_config into the running kernel and clear any su-exclude for the manager itself
     ReloadConfig,
 
+    /// Manage the built-in SUSFS KPM deployment
+    Susfs {
+        #[command(subcommand)]
+        command: crate::susfs::Command,
+    },
+
     /// Manage the built-in NekoZygisk engine
     Nekozygisk {
         #[command(subcommand)]
@@ -249,6 +255,8 @@ pub fn run() -> Result<()> {
         Commands::UidListener => event::start_uid_listener(),
 
         Commands::ReloadConfig => supercall::reload_package_config(&cli.superkey),
+
+        Commands::Susfs { command } => crate::susfs::run(&command),
 
         Commands::Insmod { module, params } => insmod::insmod(&module, &params),
 

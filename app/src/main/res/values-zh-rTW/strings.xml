@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">儲存</string>
     <string name="settings_mirror_remove">移除</string>
     <string name="settings_mirror_note">鏡像存活期不穩定，使用前先測速；所有鏡像僅用於拉取公開資源。</string>
+    <string name="susfs_title">核心級隱藏（SUSFS）</string>
+    <string name="susfs_state_current">狀態：%1$s</string>
+    <string name="susfs_state_loaded">已載入</string>
+    <string name="susfs_state_deployed">已部署，重新啟動後載入</string>
+    <string name="susfs_state_disabled">已停用</string>
+    <string name="susfs_state_unknown">未知</string>
+    <string name="susfs_state_external">已讓位外部 KPM（%1$s）</string>
+    <string name="susfs_state_failed">載入失敗：%1$s</string>
+    <string name="susfs_external_module">使用者自安裝的 SUSFS 模組</string>
+    <string name="susfs_boot_hint">開關只控制下次啟動；請將符合核心的 susfs.kpm 放入 /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">已啟用 SUSFS，重新啟動後生效</string>
+    <string name="susfs_disabled_toast">已停用 SUSFS，重新啟動後生效</string>
+    <string name="susfs_module_hint_title">模組檔案</string>
+    <string name="susfs_module_hint">SUSFS 模組與核心版本一一對應：請將符合的 susfs.kpm 放入 /data/adb/ap/bin/（會自動部署到 /data/adb/ap/kpm/susfs/）。</string>
 </resources>

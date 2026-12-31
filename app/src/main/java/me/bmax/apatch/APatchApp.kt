@@ -295,7 +295,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
         /**
          * Self-heal when the kernel rejects every manager supercall because a
          * package_config line excludes our own uid (hide modules have been seen
-         * writing "me.stars01.mobius,1,0,..." next to /data/adb/ap/selinux_hide).
+         * writing "me.starsovo.mobius,1,0,..." next to /data/adb/ap/selinux_hide).
          * The supercall hook drops excluded callers before the trusted-manager
          * check, so Natives.nativeReady() fails and the UI shows "not installed"
          * even though the kernel is patched. sucompat's `su` execve path does NOT

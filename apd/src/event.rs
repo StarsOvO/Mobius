@@ -46,6 +46,11 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     // exclude entries for the manager (unknown package name), and a loaded
     // exclude silences every manager supercall for the whole boot.
     crate::package::sanitize_manager_config_line();
+    // Must also run before the kernel scans /data/adb/ap/kpm: the SUSFS
+    // deployment (or its disable marker) has to be in place by then.
+    if let Err(e) = crate::susfs::deploy() {
+        warn!("SUSFS deployment skipped/failed: {e:#}");
+    }
     report_kernel(superkey.clone(), "post-fs-data", "before");
     use std::process::Stdio;
     #[cfg(unix)]
@@ -295,6 +300,10 @@ pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
     // post-fs-data; clean the file again and drop the live kernel entry.
     crate::package::sanitize_manager_config_line();
     supercall::clear_manager_exclude(&superkey);
+    // Read the SUSFS load state back while apd still holds the superkey.
+    if let Err(e) = crate::susfs::refresh_status(&superkey) {
+        warn!("SUSFS status readback failed: {e:#}");
+    }
 
     let safe_mode = utils::is_safe_mode(superkey.clone());
     #[cfg(target_os = "android")]

@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Сохранить</string>
     <string name="settings_mirror_remove">Удалить</string>
     <string name="settings_mirror_note">Зеркала быстро устаревают; проверяйте перед использованием. Через них загружаются только публичные ресурсы.</string>
+    <string name="susfs_title">Сокрытие на уровне ядра (SUSFS)</string>
+    <string name="susfs_state_current">Состояние: %1$s</string>
+    <string name="susfs_state_loaded">Загружен</string>
+    <string name="susfs_state_deployed">Развёрнут, загрузится после перезагрузки</string>
+    <string name="susfs_state_disabled">Отключён</string>
+    <string name="susfs_state_unknown">Неизвестно</string>
+    <string name="susfs_state_external">Уступил внешнему KPM (%1$s)</string>
+    <string name="susfs_state_failed">Ошибка загрузки: %1$s</string>
+    <string name="susfs_external_module">пользовательский SUSFS-модуль</string>
+    <string name="susfs_boot_hint">Переключатель действует только на следующую загрузку. Положите подходящий к ядру susfs.kpm в /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS включён со следующей загрузки</string>
+    <string name="susfs_disabled_toast">SUSFS отключён со следующей загрузки</string>
+    <string name="susfs_module_hint_title">Файл модуля</string>
+    <string name="susfs_module_hint">Модули SUSFS зависят от версии ядра: положите подходящий susfs.kpm в /data/adb/ap/bin/ (он автоматически развернётся в /data/adb/ap/kpm/susfs/).</string>
 </resources>

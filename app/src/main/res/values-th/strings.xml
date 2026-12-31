@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">บันทึก</string>
     <string name="settings_mirror_remove">นำออก</string>
     <string name="settings_mirror_note">มิเรอร์หายเร็ว ทดสอบก่อนใช้ ดึงทรัพยากรสาธารณะผ่านมิเรอร์เท่านั้น</string>
+    <string name="susfs_title">การซ่อนระดับเคอร์เนล (SUSFS)</string>
+    <string name="susfs_state_current">สถานะ: %1$s</string>
+    <string name="susfs_state_loaded">โหลดแล้ว</string>
+    <string name="susfs_state_deployed">ติดตั้งแล้ว จะโหลดหลังรีบูต</string>
+    <string name="susfs_state_disabled">ปิดอยู่</string>
+    <string name="susfs_state_unknown">ไม่ทราบ</string>
+    <string name="susfs_state_external">ให้ที่กับ KPM ภายนอก (%1$s)</string>
+    <string name="susfs_state_failed">โหลดล้มเหลว: %1$s</string>
+    <string name="susfs_external_module">โมดูล SUSFS ที่ผู้ใช้ติดตั้งเอง</string>
+    <string name="susfs_boot_hint">สวิตช์มีผลกับการบูตครั้งถัดไปเท่านั้น วาง susfs.kpm ที่ตรงกับเคอร์เนลไว้ที่ /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">เปิดใช้ SUSFS สำหรับการบูตครั้งถัดไป</string>
+    <string name="susfs_disabled_toast">ปิดใช้ SUSFS สำหรับการบูตครั้งถัดไป</string>
+    <string name="susfs_module_hint_title">ไฟล์โมดูล</string>
+    <string name="susfs_module_hint">โมดูล SUSFS เฉพาะกับเวอร์ชันเคอร์เนล วาง susfs.kpm ที่ตรงกันไว้ที่ /data/adb/ap/bin/ (จะถูกติดตั้งไปที่ /data/adb/ap/kpm/susfs/ อัตโนมัติ)</string>
 </resources>

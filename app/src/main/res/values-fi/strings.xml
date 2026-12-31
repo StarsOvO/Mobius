@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Tallenna</string>
     <string name="settings_mirror_remove">Poista</string>
     <string name="settings_mirror_note">Peilit poistuvat käytöstä nopeasti; testaa ennen luottamista. Vain julkisia resursseja haetaan niiden kautta.</string>
+    <string name="susfs_title">Piilotus ytimen tasolla (SUSFS)</string>
+    <string name="susfs_state_current">Tila: %1$s</string>
+    <string name="susfs_state_loaded">Ladattu</string>
+    <string name="susfs_state_deployed">Asennettu, latautuu uudelleenkäynnistyksen jälkeen</string>
+    <string name="susfs_state_disabled">Ei käytössä</string>
+    <string name="susfs_state_unknown">Tuntematon</string>
+    <string name="susfs_state_external">Antoi tilaa ulkoiselle KPM:lle (%1$s)</string>
+    <string name="susfs_state_failed">Lataus epäonnistui: %1$s</string>
+    <string name="susfs_external_module">käyttäjän asentama SUSFS-moduuli</string>
+    <string name="susfs_boot_hint">Katkaisija vaikuttaa vain seuraavaan käynnistykseen. Laita ytimeen sopiva susfs.kpm kansioon /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS otettu käyttöön seuraavalle käynnistykselle</string>
+    <string name="susfs_disabled_toast">SUSFS poistettu käytöstä seuraavalle käynnistykselle</string>
+    <string name="susfs_module_hint_title">Moduulitiedosto</string>
+    <string name="susfs_module_hint">SUSFS-moduulit riippuvat ytimen versiosta: laita sopiva susfs.kpm kansioon /data/adb/ap/bin/ (otetaan automaattisesti käyttöön polussa /data/adb/ap/kpm/susfs/).</string>
 </resources>

@@ -405,4 +405,18 @@
     <string name="settings_mirror_add_confirm">保存</string>
     <string name="settings_mirror_remove">削除</string>
     <string name="settings_mirror_note">ミラーはすぐ使えなくなることがあります。使用前にテストを。公開リソースのみ取得します。</string>
+    <string name="susfs_title">カーネルレベル隠蔽（SUSFS）</string>
+    <string name="susfs_state_current">状態：%1$s</string>
+    <string name="susfs_state_loaded">ロード済み</string>
+    <string name="susfs_state_deployed">配置済み、再起動後にロード</string>
+    <string name="susfs_state_disabled">無効</string>
+    <string name="susfs_state_unknown">不明</string>
+    <string name="susfs_state_external">外部 KPM に譲渡（%1$s）</string>
+    <string name="susfs_state_failed">ロード失敗：%1$s</string>
+    <string name="susfs_external_module">ユーザーが導入した SUSFS モジュール</string>
+    <string name="susfs_boot_hint">スイッチは次回起動のみに作用します。カーネルに対応した susfs.kpm を /data/adb/ap/bin/ に置いてください</string>
+    <string name="susfs_enabled_toast">SUSFS を次回起動で有効化しました</string>
+    <string name="susfs_disabled_toast">SUSFS を次回起動で無効化しました</string>
+    <string name="susfs_module_hint_title">モジュール本体</string>
+    <string name="susfs_module_hint">SUSFS モジュールはカーネルバージョン固有です。対応する susfs.kpm を /data/adb/ap/bin/ に置いてください（/data/adb/ap/kpm/susfs/ へ自動配置されます）。</string>
 </resources>

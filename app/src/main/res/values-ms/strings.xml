@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Simpan</string>
     <string name="settings_mirror_remove">Buang</string>
     <string name="settings_mirror_note">Cermin cepat hilang; uji sebelum bergantung. Hanya sumber awam dimuat turun melaluinya.</string>
+    <string name="susfs_title">Penyembunyian aras kernel (SUSFS)</string>
+    <string name="susfs_state_current">Keadaan: %1$s</string>
+    <string name="susfs_state_loaded">Dimuatkan</string>
+    <string name="susfs_state_deployed">Diletakkan, akan dimuatkan selepas but semula</string>
+    <string name="susfs_state_disabled">Dilumpuhkan</string>
+    <string name="susfs_state_unknown">Tidak diketahui</string>
+    <string name="susfs_state_external">Memberi laluan kepada KPM luar (%1$s)</string>
+    <string name="susfs_state_failed">Gagal dimuatkan: %1$s</string>
+    <string name="susfs_external_module">modul SUSFS dipasang oleh pengguna</string>
+    <string name="susfs_boot_hint">Suis hanya memberi kesan pada but seterusnya. Letakkan susfs.kpm yang sepadan dengan kernel dalam /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS diaktifkan untuk but seterusnya</string>
+    <string name="susfs_disabled_toast">SUSFS dilumpuhkan untuk but seterusnya</string>
+    <string name="susfs_module_hint_title">Fail modul</string>
+    <string name="susfs_module_hint">Modul SUSFS khusus mengikut versi kernel: letakkan susfs.kpm yang sepadan dalam /data/adb/ap/bin/ (dideploy secara automatik ke /data/adb/ap/kpm/susfs/).</string>
 </resources>

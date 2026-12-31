@@ -403,4 +403,18 @@
     <string name="settings_mirror_add_confirm">Įrašyti</string>
     <string name="settings_mirror_remove">Pašalinti</string>
     <string name="settings_mirror_note">Veidrodai greitai išnyksta; prieš pasitikėdami išbandykite. Per juos atsisiunčiami tik vieši ištekliai.</string>
+    <string name="susfs_title">Slėpimas branduolio lygyje (SUSFS)</string>
+    <string name="susfs_state_current">Būsena: %1$s</string>
+    <string name="susfs_state_loaded">Įkelta</string>
+    <string name="susfs_state_deployed">Įdiegta, įkels po paleidimo iš naujo</string>
+    <string name="susfs_state_disabled">Išjungta</string>
+    <string name="susfs_state_unknown">Nežinoma</string>
+    <string name="susfs_state_external">Užleido vietų išoriniam KPM (%1$s)</string>
+    <string name="susfs_state_failed">Įkelti nepavyko: %1$s</string>
+    <string name="susfs_external_module">naudotojo įdiegtas SUSFS modulis</string>
+    <string name="susfs_boot_hint">Jungiklis veikia tik kitam paleidimui. Įdėkite branduoliui tinkantį susfs.kpm į /data/adb/ap/bin/</string>
+    <string name="susfs_enabled_toast">SUSFS įjungtas kitam paleidimui</string>
+    <string name="susfs_disabled_toast">SUSFS išjungtas kitam paleidimui</string>
+    <string name="susfs_module_hint_title">Modulio failas</string>
+    <string name="susfs_module_hint">SUSFS moduliai priklauso nuo branduolio versijos: įdėkite tinkantį susfs.kpm į /data/adb/ap/bin/ (automatiškai įdiegiama į /data/adb/ap/kpm/susfs/).</string>
 </resources>
