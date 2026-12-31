@@ -108,43 +108,58 @@ suspend fun downloadToCache(
     // so an earlier one is dead weight from here on.
     dir.listFiles()?.forEach { it.delete() }
     val target = File(dir, sanitizeFileName(fileName))
-    runCatching {
-        val call = apApp.okhttpClient.newCall(Request.Builder().url(url).build())
-        cancel?.attach(call)
-        call.execute().use { response ->
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            val body = response.body
-            val total = body.contentLength()
-            body.byteStream().use { input ->
-                target.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var copied = 0L
-                    var lastPercent = -1
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        copied += read
-                        if (total > 0) {
-                            val percent = ((copied * 100) / total).toInt()
-                            if (percent != lastPercent) {
-                                lastPercent = percent
-                                onProgress(percent)
+    // Direct URL first, then the configured mirror prefixes: a download that
+    // cannot reach GitHub directly should not fail while a proxy can serve it.
+    for (candidate in GitHubMirror.candidates(url)) {
+        if (cancel?.isCancelled == true) break
+        val result = runCatching {
+            val call = apApp.okhttpClient.newBuilder()
+                .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+                .newCall(Request.Builder().url(candidate).build())
+            cancel?.attach(call)
+            call.execute().use { response ->
+                if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+                val body = response.body
+                val total = body.contentLength()
+                body.byteStream().use { input ->
+                    target.outputStream().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        var copied = 0L
+                        var lastPercent = -1
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                            copied += read
+                            if (total > 0) {
+                                val percent = ((copied * 100) / total).toInt()
+                                if (percent != lastPercent) {
+                                    lastPercent = percent
+                                    onProgress(percent)
+                                }
                             }
                         }
                     }
                 }
             }
+            target.takeIf { it.length() > 0 } ?: throw IOException("empty file")
         }
-        target.takeIf { it.length() > 0 } ?: throw IOException("empty file")
-    }.onFailure {
-        if (cancel?.isCancelled == true) {
-            Log.i(TAG, "download $url cancelled")
-        } else {
-            Log.w(TAG, "download $url failed", it)
+        val file = result.getOrNull()
+        if (file != null) {
+            return@withContext file
         }
+        result.onFailure {
+            if (cancel?.isCancelled == true) {
+                Log.i(TAG, "download $candidate cancelled")
+            } else {
+                Log.w(TAG, "download $candidate failed", it)
+            }
+        }
+        // Fall through to the next candidate with a clean slate.
         target.delete()
-    }.getOrNull()
+    }
+    null
 }
 
 private fun sanitizeFileName(name: String): String =
@@ -156,34 +171,25 @@ private fun sanitizeFileName(name: String): String =
 fun checkNewVersion(): LatestVersionInfo {
     val url = "https://api.github.com/repos/bmax121/APatch/releases/latest"
     val defaultValue = LatestVersionInfo()
-    runCatching {
-        apApp.okhttpClient.newCall(okhttp3.Request.Builder().url(url).build()).execute()
-            .use { response ->
-                if (!response.isSuccessful) {
-                    return defaultValue
-                }
-                val body = response.body.string()
+    val body = kotlinx.coroutines.runBlocking { GitHubMirror.getText(url) } ?: return defaultValue
+    return runCatching {
+        val json = org.json.JSONObject(body)
+        val changelog = json.optString("body")
+        val versionCode = json.getInt("name")
 
-                val json = org.json.JSONObject(body)
-                val changelog = json.optString("body")
-                val versionCode = json.getInt("name")
-
-                val assets = json.getJSONArray("assets")
-                for (i in 0 until assets.length()) {
-                    val asset = assets.getJSONObject(i)
-                    val name = asset.getString("name")
-                    if (!name.endsWith(".apk")) {
-                        continue
-                    }
-                    val downloadUrl = asset.getString("browser_download_url")
-
-                    return LatestVersionInfo(
-                        versionCode, downloadUrl, changelog
-                    )
-                }
+        val assets = json.getJSONArray("assets")
+        for (i in 0 until assets.length()) {
+            val asset = assets.getJSONObject(i)
+            val name = asset.getString("name")
+            if (!name.endsWith(".apk")) {
+                continue
             }
-    }
-    return defaultValue
+            val downloadUrl = asset.getString("browser_download_url")
+
+            return LatestVersionInfo(versionCode, downloadUrl, changelog)
+        }
+        defaultValue
+    }.getOrDefault(defaultValue)
 }
 
 @Composable

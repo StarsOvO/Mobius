@@ -417,4 +417,47 @@
     <string name="self_heal_fixed">Fixed automatically: the manager had been added to the su exclude list. Grant/exclude entries for Mobius itself are now blocked.</string>
     <string name="self_heal_reboot">Removed the manager su-exclude entry from package_config; reboot to apply it fully.</string>
     <string name="nekozygisk_next_boot_hint">The switch selects whether injection is attempted on the next boot.</string>
+
+    <!-- Phase 1: superuser one-tap exclude -->
+    <string name="su_pkg_exclude">Exclude from su</string>
+    <string name="su_pkg_unexclude">Remove su exclusion</string>
+
+    <!-- Phase 1: module sources -->
+    <string name="online_manage_sources">Manage module sources</string>
+    <string name="online_repo_active">(active)</string>
+    <string name="online_repo_builtin">built-in source</string>
+    <string name="online_repo_local">imported file</string>
+    <string name="online_repo_add_url">Add source by URL</string>
+    <string name="online_repo_import_local">Import local JSON</string>
+    <string name="online_repo_name">Source name</string>
+    <string name="online_repo_url">modules.json URL</string>
+    <string name="online_repo_invalid">Not a valid module catalogue (JSON)</string>
+    <string name="online_repo_save">Save</string>
+    <string name="done">Done</string>
+    <string name="delete">Delete</string>
+
+    <!-- Phase 1: backup -->
+    <string name="settings_backup_export">Export backup</string>
+    <string name="settings_backup_export_summary">Superuser list + installed modules and their configs, saved as Mobius-bat-&lt;time&gt;.mbt in Download</string>
+    <string name="settings_backup_export_done">Backup saved: %1$s</string>
+    <string name="settings_backup_import">Import backup</string>
+    <string name="settings_backup_import_summary">Restore the superuser list and modules from a .mbt archive; module mounts apply after a reboot</string>
+    <string name="settings_backup_import_confirm">This overwrites the current superuser list and /data/adb/modules with the archive contents. Continue?</string>
+    <string name="settings_backup_import_done">Backup restored. Module mounts apply after a reboot.</string>
+    <string name="settings_backup_failed">Backup failed: %1$s</string>
+
+    <!-- Phase 1: download acceleration -->
+    <string name="settings_mirror_enable">GitHub download acceleration</string>
+    <string name="settings_mirror_enable_summary">Direct connection first; on timeout retry through mirror prefixes, for module and update downloads</string>
+    <string name="settings_mirror_test">Test mirror speed</string>
+    <string name="settings_mirror_test_summary">HEAD a small GitHub file on each mirror and put the fastest one first</string>
+    <string name="settings_mirror_testing">Testing…</string>
+    <string name="settings_mirror_direct">Direct</string>
+    <string name="settings_mirror_unreachable">unreachable</string>
+    <string name="settings_mirror_add">Add custom mirror</string>
+    <string name="settings_mirror_add_summary">A URL prefix appended before the original GitHub link, e.g. https://gh-proxy.com/</string>
+    <string name="settings_mirror_add_hint">The prefix is placed in front of the original URL. Public mirrors are for public files only — never enter account credentials or tokens on one.</string>
+    <string name="settings_mirror_add_confirm">Save</string>
+    <string name="settings_mirror_remove">Remove</string>
+    <string name="settings_mirror_note">Mirrors go stale quickly; test before relying on one. Only public resources are ever fetched through them.</string>
 </resources>

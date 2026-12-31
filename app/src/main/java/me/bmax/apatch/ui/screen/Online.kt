@@ -19,8 +19,20 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -68,6 +80,7 @@ import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.ConfirmResult
+import me.bmax.apatch.ui.component.ProvideMenuShape
 import me.bmax.apatch.ui.component.ModuleDownloadProgressDialog
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.pinnedScrollBehavior
@@ -77,6 +90,9 @@ import me.bmax.apatch.ui.viewmodel.OnlineModule
 import me.bmax.apatch.ui.viewmodel.OnlineModuleViewModel
 import me.bmax.apatch.util.DownloadCancelHandle
 import me.bmax.apatch.util.ModuleRepo
+import me.bmax.apatch.util.ModuleSources
+import me.bmax.apatch.util.RepoSource
+import me.bmax.apatch.util.downloadToCache
 import me.bmax.apatch.util.reboot
 import me.bmax.apatch.util.ui.LocalSnackbarHost
 
@@ -147,13 +163,23 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
         downloadHandle = handle
         downloadTask = DownloadTask(module.title, 0)
         val file = try {
-            ModuleRepo.downloadModuleFile(
-                id = module.id,
-                kpm = module.kpm,
-                fileName = fileName,
-                authorUrl = module.downloadUrl,
-                cancel = handle,
-            ) { percent -> downloadTask = DownloadTask(module.title, percent) }
+            if (viewModel.sourceId != ModuleSources.OFFICIAL_ID) {
+                // Static catalogues point straight at the author's file; the
+                // mirror fallback in downloadToCache handles GitHub hosts.
+                downloadToCache(
+                    module.downloadUrl,
+                    fileName,
+                    cancel = handle,
+                ) { percent -> downloadTask = DownloadTask(module.title, percent) }
+            } else {
+                ModuleRepo.downloadModuleFile(
+                    id = module.id,
+                    kpm = module.kpm,
+                    fileName = fileName,
+                    authorUrl = module.downloadUrl,
+                    cancel = handle,
+                ) { percent -> downloadTask = DownloadTask(module.title, percent) }
+            }
         } finally {
             downloadTask = null
             downloadHandle = null
@@ -199,7 +225,46 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
                 searchText = viewModel.search,
                 onSearchTextChange = { viewModel.onSearchChange(it) },
                 onBackClick = { navigator.popBackStack() },
-                searchBarPlaceHolderText = stringResource(R.string.search_modules)
+                searchBarPlaceHolderText = stringResource(R.string.search_modules),
+                dropdownContent = {
+                    var showDropdown by remember { mutableStateOf(false) }
+                    var showManage by remember { mutableStateOf(false) }
+                    IconButton(onClick = { showDropdown = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.settings))
+                    }
+                    ProvideMenuShape(RoundedCornerShape(10.dp)) {
+                        DropdownMenu(expanded = showDropdown, onDismissRequest = { showDropdown = false }) {
+                            ModuleSources.sources().forEach { source ->
+                                DropdownMenuItem(
+                                    text = { Text(source.name) },
+                                    trailingIcon = {
+                                        if (source.id == viewModel.sourceId) {
+                                            Icon(Icons.Filled.Check, contentDescription = null)
+                                        }
+                                    },
+                                    onClick = {
+                                        viewModel.onSourceChange(source.id)
+                                        showDropdown = false
+                                    },
+                                )
+                            }
+                            HorizontalDivider()
+                            DropdownMenuItem(text = {
+                                Text(stringResource(R.string.online_manage_sources))
+                            }, onClick = {
+                                showManage = true
+                                showDropdown = false
+                            })
+                        }
+                    }
+                    if (showManage) {
+                        RepoManageDialog(
+                            activeId = viewModel.sourceId,
+                            onDismiss = { showManage = false },
+                            onChanged = { viewModel.onSourcesChanged() },
+                        )
+                    }
+                }
             )
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -493,4 +558,139 @@ private fun OnlineModuleItem(
             }
         }
     }
+}
+
+/**
+ * Add / import / remove catalogue sources. The official repository is
+ * permanent; everything else can be added as a URL or an imported local JSON
+ * document and removed here.
+ */
+@Composable
+private fun RepoManageDialog(
+    activeId: String,
+    onDismiss: () -> Unit,
+    onChanged: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var adding by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var changed by remember { mutableStateOf(false) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val content = context.contentResolver.openInputStream(uri)!!
+                        .bufferedReader().use { it.readText() }
+                    ModuleSources.importLocalSource(uri.lastPathSegment.orEmpty(), content) != null
+                }.getOrDefault(false)
+            }
+            if (ok) changed = true else Toast.makeText(context, R.string.online_repo_invalid, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.online_manage_sources)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ModuleSources.sources().forEach { source ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                source.name + if (source.id == activeId) {
+                                    " " + stringResource(R.string.online_repo_active)
+                                } else "",
+                                fontWeight = if (source.id == activeId) FontWeight.Bold else FontWeight.Normal,
+                            )
+                            if (source.builtIn || source.local) {
+                                Text(
+                                    stringResource(
+                                        if (source.local) R.string.online_repo_local else R.string.online_repo_builtin
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                        }
+                        if (!source.builtIn) {
+                            IconButton(onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    ModuleSources.removeCustomSource(source.id)
+                                    changed = true
+                                }
+                            }) {
+                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
+                            }
+                        }
+                    }
+                }
+                TextButton(onClick = { adding = !adding }) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Text(stringResource(R.string.online_repo_add_url))
+                }
+                TextButton(onClick = {
+                    importLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
+                }) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Text(stringResource(R.string.online_repo_import_local))
+                }
+                if (adding) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(stringResource(R.string.online_repo_name)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = url,
+                        onValueChange = { url = it },
+                        label = { Text(stringResource(R.string.online_repo_url)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (adding) {
+                    scope.launch(Dispatchers.IO) {
+                        val ok = ModuleSources.addCustomSource(name, url) != null
+                        if (!ok) {
+                            Toast.makeText(context, R.string.online_repo_invalid, Toast.LENGTH_SHORT).show()
+                        } else {
+                            changed = true
+                        }
+                    }
+                } else {
+                    onChanged()
+                    onDismiss()
+                }
+                if (adding) {
+                    name = ""
+                    url = ""
+                    adding = false
+                    onChanged()
+                }
+            }) {
+                Text(stringResource(if (adding) R.string.online_repo_save else R.string.done))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                if (changed) onChanged()
+                onDismiss()
+            }) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
 }

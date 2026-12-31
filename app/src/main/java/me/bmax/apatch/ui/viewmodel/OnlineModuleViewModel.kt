@@ -15,9 +15,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import me.bmax.apatch.util.GitHubMirror
 import me.bmax.apatch.util.InstalledModule
 import me.bmax.apatch.util.ModuleRepo
+import me.bmax.apatch.util.ModuleSources
 import me.bmax.apatch.util.ModuleStore
+import me.bmax.apatch.util.RepoSource
 
 private const val TAG = "OnlineModuleViewModel"
 
@@ -69,6 +72,12 @@ class OnlineModuleViewModel : ViewModel() {
     var search by mutableStateOf("")
         private set
 
+    /** Which catalogue is shown: the official repo or a static JSON source. */
+    var sourceId by mutableStateOf(ModuleSources.activeSource().id)
+        private set
+    var sourceName by mutableStateOf(ModuleSources.activeSource().name)
+        private set
+
     var modules by mutableStateOf<List<OnlineModule>>(emptyList())
         private set
     var isRefreshing by mutableStateOf(false)
@@ -118,6 +127,24 @@ class OnlineModuleViewModel : ViewModel() {
         refresh()
     }
 
+    /** Switches the catalogue and reloads. */
+    fun onSourceChange(id: String) {
+        if (sourceId == id) return
+        ModuleSources.setActiveSource(id)
+        sourceId = id
+        sourceName = ModuleSources.sourceById(id)?.name ?: id
+        refresh()
+    }
+
+    /** Re-reads the source list after the manage dialog changed it. */
+    fun onSourcesChanged() {
+        if (ModuleSources.sourceById(sourceId) == null) {
+            sourceId = ModuleSources.OFFICIAL_ID
+            sourceName = ModuleSources.official().name
+        }
+        refresh()
+    }
+
     fun refresh() {
         pageJob?.cancel()
         enrichJob?.cancel()
@@ -125,6 +152,10 @@ class OnlineModuleViewModel : ViewModel() {
         val gen = generation
         isRefreshing = true
         errorMessage = ""
+        if (sourceId != ModuleSources.OFFICIAL_ID) {
+            loadStaticSource(gen)
+            return
+        }
         pageJob = viewModelScope.launch(Dispatchers.IO) {
             val installed = installedModules()
             val fetched = runCatching {
@@ -150,7 +181,81 @@ class OnlineModuleViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Static (JSON) sources carry their whole catalogue in one document: load
+     * it in one shot and filter locally; there is no pagination to drive.
+     */
+    private fun loadStaticSource(gen: Int) {
+        val source = ModuleSources.sourceById(sourceId)
+        pageJob = viewModelScope.launch(Dispatchers.IO) {
+            if (source == null) {
+                modules = emptyList()
+                hasMore = false
+                errorMessage = ""
+                isRefreshing = false
+                return@launch
+            }
+            val installed = installedModules()
+            val fetched = ModuleSources.load(source)
+            if (gen != generation) return@launch
+            if (fetched == null) {
+                Log.w(TAG, "load static source ${source.id} failed")
+                modules = emptyList()
+                hasMore = false
+                errorMessage = "failed to load ${source.name}"
+                isRefreshing = false
+                return@launch
+            }
+            val listed = fetched
+            val query = search.lowercase()
+            val filtered = listed.filter { module ->
+                category != OnlineCategory.KPM &&
+                    (query.isEmpty() ||
+                        module.name.lowercase().contains(query) ||
+                        module.id.lowercase().contains(query) ||
+                        module.description.lowercase().contains(query))
+            }
+            modules = filtered.map { static -> newRow(static, installed) }
+            hasMore = false
+            nextPage = 1
+            isRefreshing = false
+        }
+    }
+
+    /** Wraps a static catalogue entry in the row model the list understands. */
+    private fun newRow(
+        static: me.bmax.apatch.util.StaticModule,
+        installed: Pair<Map<String, InstalledModule>, Map<String, InstalledModule>>,
+    ): OnlineModule {
+        val (system, kpm) = installed
+        val module = system[static.id]
+        return OnlineModule(
+            repo = ModuleRepo.RepoModule(
+                id = static.id,
+                kpm = false,
+                stars = static.stars,
+                description = static.description,
+                author = static.author,
+            ),
+            doc = ModuleRepo.RepoModuleDoc(
+                moduleId = static.id,
+                name = static.name,
+                version = static.version,
+                versionCode = static.versionCode.toInt(),
+                license = "",
+                authors = if (static.author.isBlank()) emptyList() else listOf(static.author),
+                metamodule = false,
+                sourceUrl = "",
+                downloadUrl = static.downloadUrl,
+                summary = mapOf("en" to static.description),
+                description = emptyMap(),
+            ),
+            installedModule = module,
+        )
+    }
+
     fun loadMore() {
+        if (sourceId != ModuleSources.OFFICIAL_ID) return
         if (isRefreshing || isLoadingMore || !hasMore || pageJob?.isActive == true) return
         val gen = generation
         val target = nextPage

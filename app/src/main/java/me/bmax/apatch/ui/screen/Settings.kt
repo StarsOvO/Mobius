@@ -1,6 +1,7 @@
 package me.bmax.apatch.ui.screen
 
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -13,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,25 +29,34 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Commit
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.automirrored.filled.FeaturedPlayList
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.InvertColors
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Update
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -83,6 +94,7 @@ import androidx.core.os.LocaleListCompat
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
@@ -91,12 +103,16 @@ import me.bmax.apatch.Natives
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SwitchItem
 import me.bmax.apatch.ui.component.NekoZygiskSection
+import me.bmax.apatch.ui.component.ConfirmResult
+import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.theme.refreshTheme
 import me.bmax.apatch.util.getBugreportFile
 import me.bmax.apatch.util.getKernelVersionCode
 import me.bmax.apatch.util.isGkiKernel
 import me.bmax.apatch.util.isGlobalNamespaceEnabled
+import me.bmax.apatch.util.GitHubMirror
+import me.bmax.apatch.util.MobiusBackup
 import me.bmax.apatch.util.outputStream
 import me.bmax.apatch.util.rootShellForResult
 import me.bmax.apatch.util.setGlobalNamespaceEnabled
@@ -142,6 +158,7 @@ fun SettingScreen() {
     ) { paddingValues ->
 
         val loadingDialog = rememberLoadingDialog()
+        val confirmDialog = rememberConfirmDialog()
 
         val showLanguageDialog = rememberSaveable { mutableStateOf(false) }
         LanguageDialog(showLanguageDialog)
@@ -425,6 +442,72 @@ fun SettingScreen() {
                 }, leadingContent = { Icon(Icons.Filled.FormatColorFill, null) })
             }
 
+            // Backup and restore: one archive carries the superuser list and
+            // every installed module with its configuration.
+            if (kPatchReady && aPatchReady) {
+                var restoring by remember { mutableStateOf(false) }
+                val importTitle = stringResource(R.string.settings_backup_import)
+                val importConfirm = stringResource(R.string.settings_backup_import_confirm)
+                val importLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument()
+                ) { uri: Uri? ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    restoring = true
+                    scope.launch(Dispatchers.IO) {
+                        val result = MobiusBackup.importFrom(context, uri)
+                        restoring = false
+                        val message = result.fold(
+                            onSuccess = { context.getString(R.string.settings_backup_import_done) },
+                            onFailure = { context.getString(R.string.settings_backup_failed, it.message ?: "") },
+                        )
+                        snackBarHost.showSnackbar(message)
+                    }
+                }
+
+                ListItem(
+                    leadingContent = { Icon(Icons.Filled.Backup, null) },
+                    headlineContent = { Text(stringResource(R.string.settings_backup_export)) },
+                    supportingContent = { Text(stringResource(R.string.settings_backup_export_summary)) },
+                    modifier = Modifier.clickable {
+                        scope.launch(Dispatchers.IO) {
+                            loadingDialog.show()
+                            val result = MobiusBackup.exportToDownload()
+                            loadingDialog.hide()
+                            val message = result.fold(
+                                onSuccess = { context.getString(R.string.settings_backup_export_done, it) },
+                                onFailure = { context.getString(R.string.settings_backup_failed, it.message ?: "") },
+                            )
+                            snackBarHost.showSnackbar(message)
+                        }
+                    })
+
+                ListItem(
+                    leadingContent = {
+                        if (restoring) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        } else {
+                            Icon(Icons.Filled.Restore, null)
+                        }
+                    },
+                    headlineContent = { Text(stringResource(R.string.settings_backup_import)) },
+                    supportingContent = { Text(stringResource(R.string.settings_backup_import_summary)) },
+                    modifier = Modifier.clickable(enabled = !restoring) {
+                        scope.launch {
+                            val confirmed = confirmDialog.awaitConfirm(
+                                title = importTitle,
+                                content = importConfirm,
+                                confirm = importTitle,
+                            )
+                            if (confirmed == ConfirmResult.Confirmed) {
+                                importLauncher.launch(arrayOf("application/octet-stream", "application/x-tgz", "*/*"))
+                            }
+                        }
+                    })
+            }
+
+            // Download acceleration: direct first, mirror prefixes as fallback.
+            GitHubMirrorSection(prefs)
+
             // su path
             if (kPatchReady) {
                 ListItem(
@@ -560,6 +643,156 @@ fun SettingScreen() {
 
         }
 
+    }
+}
+
+
+/**
+ * Download acceleration: direct connection first with mirror prefixes as the
+ * fallback, a one-tap speed test that reorders candidates, and a place for
+ * the user to keep their own prefixes (public mirrors disappear often).
+ */
+@Composable
+private fun GitHubMirrorSection(prefs: SharedPreferences) {
+    var enabled by rememberSaveable { mutableStateOf(GitHubMirror.enabled()) }
+    var prefixes by remember { mutableStateOf(GitHubMirror.userPrefixes()) }
+    var speeds by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
+    var testing by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    var newPrefix by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    Column {
+        SwitchItem(
+            icon = Icons.Filled.Link,
+            title = stringResource(R.string.settings_mirror_enable),
+            summary = stringResource(R.string.settings_mirror_enable_summary),
+            checked = enabled,
+            onCheckedChange = {
+                GitHubMirror.setEnabled(it)
+                enabled = it
+            })
+
+        ListItem(
+            leadingContent = {
+                if (testing) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                } else {
+                    Icon(Icons.Filled.Speed, null)
+                }
+            },
+            headlineContent = { Text(stringResource(R.string.settings_mirror_test)) },
+            supportingContent = {
+                val directLabel = stringResource(R.string.settings_mirror_direct)
+                val unreachableLabel = stringResource(R.string.settings_mirror_unreachable)
+                val testingLabel = stringResource(R.string.settings_mirror_testing)
+                val idleLabel = stringResource(R.string.settings_mirror_test_summary)
+                val text = if (testing) {
+                    testingLabel
+                } else if (speeds.isNotEmpty()) {
+                    speeds.entries.joinToString("\n") { (prefix, ms) ->
+                        val label = if (prefix == GitHubMirror.DIRECT) {
+                            directLabel
+                        } else prefix.removePrefix("https://")
+                        "$label: ${if (ms > 0) ms.toString() + " ms" else unreachableLabel}"
+                    }
+                } else {
+                    idleLabel
+                }
+                Text(text)
+            },
+            modifier = Modifier.clickable(enabled = !testing) {
+                testing = true
+                scope.launch(Dispatchers.IO) {
+                    // HEAD a small real file so the probe matches the real
+                    // download path; the direct connection is measured too.
+                    val sample = "https://raw.githubusercontent.com/bmax121/KernelPatch/HEAD/README.md"
+                    val candidates = listOf(GitHubMirror.DIRECT) + GitHubMirror.knownPrefixes()
+                    val results = kotlinx.coroutines.coroutineScope {
+                        candidates.associateWith { prefix ->
+                            async { GitHubMirror.measure(prefix, sample) }
+                        }.mapValues { it.value.await() }
+                    }
+                    speeds = results
+                    // Push the fastest reachable mirror to the front so the
+                    // next download picks it before the others time out.
+                    results.filterValues { it > 0 }.minByOrNull { it.value }?.let { best ->
+                        GitHubMirror.setUserPrefixes(
+                            GitHubMirror.userPrefixes().sortedBy { prefix ->
+                                results[prefix] ?: Long.MAX_VALUE
+                            }
+                        )
+                        prefixes = GitHubMirror.userPrefixes()
+                        Log.i("GitHubMirrorSection", "fastest mirror: ${best.key}")
+                    }
+                    testing = false
+                }
+            })
+
+        ListItem(
+            leadingContent = { Icon(Icons.Filled.Add, null) },
+            headlineContent = { Text(stringResource(R.string.settings_mirror_add)) },
+            supportingContent = { Text(stringResource(R.string.settings_mirror_add_summary)) },
+            modifier = Modifier.clickable { adding = true })
+
+        prefixes.forEach { prefix ->
+            ListItem(
+                leadingContent = { Icon(Icons.Filled.Link, null) },
+                headlineContent = { Text(prefix.removePrefix("https://")) },
+                trailingContent = {
+                    IconButton(onClick = {
+                        GitHubMirror.removeCustomPrefix(prefix)
+                        prefixes = GitHubMirror.userPrefixes()
+                    }) {
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.settings_mirror_remove))
+                    }
+                })
+        }
+
+        Text(
+            text = stringResource(R.string.settings_mirror_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+    }
+
+    if (adding) {
+        val dialog = rememberConfirmDialog(onConfirm = {
+            GitHubMirror.addCustomPrefix(newPrefix)
+            prefixes = GitHubMirror.userPrefixes()
+            newPrefix = ""
+            adding = false
+        })
+        AlertDialog(
+            onDismissRequest = { adding = false },
+            title = { Text(stringResource(R.string.settings_mirror_add)) },
+            text = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.settings_mirror_add_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedTextField(
+                        value = newPrefix,
+                        onValueChange = { newPrefix = it },
+                        placeholder = { Text("https://gh-proxy.com/") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { dialog.show() }) {
+                    Text(stringResource(R.string.settings_mirror_add_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { adding = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            })
     }
 }
 

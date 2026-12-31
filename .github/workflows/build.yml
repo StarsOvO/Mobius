@@ -70,6 +70,17 @@ jobs:
           workspaces: apd
           cache-targets: false
 
+      - name: Assert version formula
+        run: |
+          COMMIT_NUM=$(git rev-list --count HEAD)
+          if [ "$COMMIT_NUM" -lt 1 ]; then
+            echo "::error::commit count is $COMMIT_NUM - shallow clone would break the version formula"
+            exit 1
+          fi
+          source version.properties
+          EXPECTED=$((managerVersionEpoch + COMMIT_NUM))
+          echo "expected versionCode: $EXPECTED (epoch $managerVersionEpoch + $COMMIT_NUM commits)"
+
       - name: Build with Gradle
         run: |
           echo 'org.gradle.parallel=true' >> gradle.properties
@@ -78,6 +89,17 @@ jobs:
           echo 'android.native.buildOutput=verbose' >> gradle.properties
           sed -i 's/org.gradle.configuration-cache=true//g' gradle.properties
           ./gradlew clean assembleDebug assembleRelease
+
+      - name: Assert APK versionCode
+        run: |
+          COMMIT_NUM=$(git rev-list --count HEAD)
+          source version.properties
+          EXPECTED=$((managerVersionEpoch + COMMIT_NUM))
+          APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -n 1)
+          [ -n "$APK" ] || { echo "::error::no release APK produced"; exit 1; }
+          CODE=$(echo "$APK" | sed -E 's/.*Mobius_([0-9]+)_.*/\1/')
+          echo "APK versionCode: $CODE"
+          [ "$CODE" = "$EXPECTED" ] || { echo "::error::versionCode mismatch: APK $CODE != expected $EXPECTED (shallow clone or stale epoch?)"; exit 1; }
           echo "BUILD_TOOL_VERSION=$(ls /usr/local/lib/android/sdk/build-tools/ | tail -n 1)" >> $GITHUB_ENV
 
       - name: Sign Release (v2 only)

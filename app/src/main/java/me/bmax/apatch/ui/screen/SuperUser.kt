@@ -11,13 +11,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -189,28 +195,28 @@ private fun AppItem(
             }
         },
         trailingContent = {
-            Switch(checked = rootGranted, onCheckedChange = {
-                viewModel.setRootGranted(app, it)
-            })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // One-tap exclude / un-exclude: the "deny" flag lives beside
+                // the grant switch so it can be flipped without opening the
+                // profile editor (which used to hide it behind !rootGranted).
+                val excludeLabel = stringResource(
+                    if (excluded) R.string.su_pkg_unexclude
+                    else R.string.su_pkg_exclude
+                )
+                IconButton(onClick = { viewModel.setExcluded(app, !excluded) }) {
+                    Icon(
+                        imageVector = if (excluded) Icons.Filled.Block else Icons.Outlined.Block,
+                        contentDescription = excludeLabel,
+                        tint = if (excluded) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                    )
+                }
+                Switch(checked = rootGranted, onCheckedChange = {
+                    viewModel.setRootGranted(app, it)
+                })
+            }
         },
     )
 
-    AnimatedVisibility(
-        visible = showEditProfile && !rootGranted,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-    ) {
-        SwitchItem(
-            icon = Icons.Filled.Security,
-            title = stringResource(id = R.string.su_pkg_excluded_setting_title),
-            summary = stringResource(id = R.string.su_pkg_excluded_setting_summary),
-            checked = excluded,
-            onCheckedChange = {
-                viewModel.setExcluded(app, it)
-            },
-        )
-    }
 }
 
 @Composable
