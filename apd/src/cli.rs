@@ -84,10 +84,10 @@ enum Commands {
     /// MagiskPolicy - SELinux Policy Patch Tool
     Sepolicy(crate::sepolicy::Args),
 
-    /// Manage the built-in FolkZygisk engine
-    Zygisk {
+    /// Manage the built-in NekoZygisk engine
+    Nekozygisk {
         #[command(subcommand)]
-        command: crate::zygisk::Command,
+        command: crate::nekozygisk::Command,
     },
 }
 
@@ -384,7 +384,7 @@ pub fn run() -> Result<()> {
 
         Commands::Sepolicy(sepolicy_args) => crate::sepolicy::execute(&sepolicy_args),
 
-        Commands::Zygisk { command } => crate::zygisk::run(&command),
+        Commands::Nekozygisk { command } => crate::nekozygisk::run(&command),
     };
 
     if let Err(e) = &result {

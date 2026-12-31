@@ -98,7 +98,17 @@ class PatchesViewModel : ViewModel() {
 
         for (lib in libs) {
             val name = lib.name.substring(3, lib.name.length - 3)
-            Os.symlink(lib.path, "$patchDir/$name")
+            val dest = File(patchDir, name)
+            try {
+                if (dest.exists() || java.nio.file.Files.isSymbolicLink(dest.toPath())) dest.delete()
+                Os.symlink(lib.path, dest.absolutePath)
+            } catch (e: Exception) {
+                Log.w(TAG, "Symlink failed for $name, falling back to copy: ${e.message}")
+                lib.inputStream().use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output) }
+                }
+                dest.setExecutable(true)
+            }
         }
 
         // Extract scripts
@@ -148,8 +158,8 @@ class PatchesViewModel : ViewModel() {
 
             val kernel = ini["kernel"]
             if (kernel == null) {
-                error += "empty kernel section"
-                Log.d(TAG, error)
+                kimgInfo = KPModel.KImgInfo("", false)
+                error = "Cannot parse kernel image: missing [kernel] section"
                 return
             }
             kimgInfo = KPModel.KImgInfo(kernel["banner"].toString(), kernel["patched"].toBoolean())
@@ -400,6 +410,10 @@ class PatchesViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             workMutex.withLock {
                 if (!ensurePrepared()) return@withLock
+                if (mode != PatchMode.UNPATCH && kimgInfo.banner.isEmpty()) {
+                    error = "No valid boot image selected. Choose a Boot image first."
+                    return@withLock
+                }
                 patching = true
                 try {
                     Log.d(TAG, "starting patching...")
@@ -429,7 +443,7 @@ class PatchesViewModel : ViewModel() {
                         val KPCheck = shell.newJob().add("truncate ${APApplication.superKey} -Z u:r:magisk:s0 -c whoami").exec()
 
                         if (KPCheck.isSuccess && !isSuExecutable()) {
-                            patchCommand.addAll(0, listOf("truncate", APApplication.superKey, "-Z", APApplication.MAGISK_SCONTEXT, "-c"))
+                            patchCommand.addAll(0, listOf(APApplication.SUPERCMD, APApplication.superKey, "-Z", APApplication.MAGISK_SCONTEXT, "-c"))
                             patchCommand.addAll(listOf(superkey, srcBoot.path, "true"))
                         } else {
                             patchCommand = mutableListOf("./busybox", "sh", "boot_patch.sh")
@@ -438,7 +452,7 @@ class PatchesViewModel : ViewModel() {
                         }
 
                     } else {
-                        patchCommand.addAll(0, listOf("sh", "-c"))
+                        patchCommand.addAll(0, listOf("/system/bin/sh", "-c"))
                         patchCommand.addAll(listOf(superkey, srcBoot.path))
                     }
 
@@ -500,10 +514,9 @@ class PatchesViewModel : ViewModel() {
                     }
 
                     if (!succ) {
-                        val msg = " Patch failed."
-                        error = msg
-        //                error += result.err.joinToString("\n")
-                        logs.add(error)
+                        val tail = patchLog.lineSequence().filter { it.isNotBlank() }.toList().takeLast(6).joinToString("\n")
+                        error = if (tail.isBlank()) "Patch failed." else "Patch failed.\n$tail"
+                        logs.add("Patch failed.")
                         logs.add("****************************")
                         patching = false
                         return@launch

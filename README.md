@@ -11,8 +11,8 @@
 </div>
 
 **Mobius** is a modified build of APatch 11307: the APatch/Miuix interfaces are
-replaced with the Material3 UI from APatch 11282, FolkZygisk is integrated as a
-built-in Zygisk engine, and the manager is renamed to `Mobius` with application id
+replaced with the Material3 UI from APatch 11282, NekoZygisk is integrated as a
+built-in NekoZygisk engine, and the manager is renamed to `Mobius` with application id
 `me.stars01.mobius`. See [MOBIUS.md](./MOBIUS.md) for the fork notes and build
 instructions.
 

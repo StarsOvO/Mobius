@@ -13,6 +13,6 @@ key.jks.base64.txt
 app/src/main/resources/
 private
 .claude
-# Generated FolkZygisk engine assets
-apd/zygisk/*
-!apd/zygisk/README.md
+# Generated NekoZygisk engine assets
+apd/nekozygisk_assets/*
+!apd/nekozygisk_assets/README.md

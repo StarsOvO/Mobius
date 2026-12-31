@@ -90,7 +90,7 @@ import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.Natives
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SwitchItem
-import me.bmax.apatch.ui.component.ZygiskSettingsSection
+import me.bmax.apatch.ui.component.NekoZygiskSection
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.theme.refreshTheme
 import me.bmax.apatch.util.getBugreportFile
@@ -190,9 +190,9 @@ fun SettingScreen() {
             val scope = rememberCoroutineScope()
             val prefs = APApplication.sharedPreferences
 
-            // Built-in FolkZygisk
+            // Built-in NekoZygisk
             if (kPatchReady && aPatchReady) {
-                ZygiskSettingsSection()
+                NekoZygiskSection()
             }
 
             // Global mount

@@ -19,8 +19,8 @@ mod sepolicy;
 mod startup_epoch;
 mod supercall;
 mod utils;
-mod zygisk;
-mod zygisk_assets;
+mod nekozygisk;
+mod nekozygisk_assets;
 fn main() -> anyhow::Result<()> {
     cli::run()
 }

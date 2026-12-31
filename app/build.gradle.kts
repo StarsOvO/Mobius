@@ -338,15 +338,15 @@ tasks.getByName("preBuild").dependsOn(
 
 // https://github.com/bbqsrc/cargo-ndk
 // cargo ndk -t arm64-v8a build --release
-tasks.register<Exec>("buildZygisk") {
+tasks.register<Exec>("buildNekoZygisk") {
     executable("bash")
-    args("scripts/build-zygisk.sh")
+    args("scripts/build-nekozygisk.sh")
     workingDir(rootProject.projectDir)
     environment("ANDROID_HOME", System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: "/opt/android-sdk")
     environment("NDK_VERSION", androidCompileNdkVersion)
-    inputs.dir(file("${rootProject.projectDir}/apd/folkzygisk"))
-    inputs.file(file("${rootProject.projectDir}/scripts/build-zygisk.sh"))
-    outputs.dir(file("${rootProject.projectDir}/apd/zygisk"))
+    inputs.dir(file("${rootProject.projectDir}/apd/nekozygisk_engine"))
+    inputs.file(file("${rootProject.projectDir}/scripts/build-nekozygisk.sh"))
+    outputs.dir(file("${rootProject.projectDir}/apd/nekozygisk_assets"))
 }
 
 tasks.register<Exec>("cargoBuild") {
@@ -370,7 +370,7 @@ tasks.register<Exec>("cargoBuild") {
 }
 
 tasks.named("cargoBuild") {
-    dependsOn("buildZygisk")
+    dependsOn("buildNekoZygisk")
 }
 
 tasks.register<Copy>("buildApd") {

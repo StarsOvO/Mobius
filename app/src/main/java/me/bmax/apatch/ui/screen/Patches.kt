@@ -274,10 +274,11 @@ fun Patches(mode: PatchesViewModel.PatchMode) {
 
             // do patch, update, unpatch
             if (!viewModel.patching && !viewModel.patchdone) {
-                // patch start
+                // patch start: a parsed kernel is required, otherwise the
+                // script would only fail after the user waited for it.
                 if (mode != PatchesViewModel.PatchMode.UNPATCH) {
                     val isKeyReady = !needKey || viewModel.superkey.isNotEmpty()
-                    if (isKeyReady) {
+                    if (isKeyReady && viewModel.kimgInfo.banner.isNotEmpty()) {
                         StartButton(stringResource(id = R.string.patch_start_patch_btn)) {
                             viewModel.doPatch(mode, needKey)
                         }

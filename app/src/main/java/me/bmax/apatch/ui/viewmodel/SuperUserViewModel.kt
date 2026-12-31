@@ -26,9 +26,11 @@ import me.bmax.apatch.apApp
 import me.bmax.apatch.services.RootServices
 import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.util.HanziToPinyin
+import me.bmax.apatch.util.RootIo
 import me.bmax.apatch.util.PkgConfig
 import java.text.Collator
 import java.util.Locale
+import java.io.File
 import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -103,6 +105,11 @@ class SuperUserViewModel : ViewModel() {
                 it.resume(binder as IBinder to this)
             }
         }
+        // libsu stages main.jar into the device-protected cache. On some devices
+        // (e.g. Android 17 QPR) the staged file can end up read-only, which makes
+        // the :root:0 process die with "Writable dex file is not allowed" before
+        // the service ever starts. Drop the stale jar so it is re-staged writable.
+        runCatching { ensureWritableMainJar() }
         val intent = Intent(apApp, RootServices::class.java)
         val task = RootServices.bindOrTask(
             intent,
@@ -111,6 +118,15 @@ class SuperUserViewModel : ViewModel() {
         )
         val shell = APatchCli.SHELL
         task?.let { it1 -> shell.execTask(it1) }
+    }
+
+    private fun ensureWritableMainJar() {
+        val mainJar = File(apApp.createDeviceProtectedStorageContext().cacheDir, "main.jar")
+        if (mainJar.exists() && !mainJar.canWrite()) {
+            if (!mainJar.delete()) {
+                runCatching { RootIo.withRootBlocking { mainJar.delete() } }
+            }
+        }
     }
 
     private fun stopRootService() {

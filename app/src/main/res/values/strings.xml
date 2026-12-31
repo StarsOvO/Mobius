@@ -402,17 +402,17 @@
     <string name="webui_download_complete">Downloaded %1$s</string>
     <string name="webui_download_failed">Download failed: %1$s</string>
 
-    <string name="zygisk_title">Built-in Zygisk</string>
-    <string name="zygisk_state_current">Current state: %1$s</string>
-    <string name="zygisk_state_injected">Injected</string>
-    <string name="zygisk_state_partial">Partially injected</string>
-    <string name="zygisk_state_starting">Starting</string>
-    <string name="zygisk_state_failed">Injection failed</string>
-    <string name="zygisk_state_unverified">Unverified</string>
-    <string name="zygisk_state_stepped_aside">Stepped aside for an external provider</string>
-    <string name="zygisk_external_providers">External provider active: %1$s</string>
-    <string name="zygisk_recover_action">Recover Zygisk</string>
-    <string name="zygisk_recover_summary">Install the engine if missing, clear the failure latch, and retry on the next boot.</string>
-    <string name="zygisk_recover_done">Zygisk recovery scheduled for the next boot</string>
-    <string name="zygisk_next_boot_hint">The switch selects whether injection is attempted on the next boot.</string>
+    <string name="nekozygisk_title">NekoZygisk</string>
+    <string name="nekozygisk_state_current">Current state: %1$s</string>
+    <string name="nekozygisk_state_injected">Injected</string>
+    <string name="nekozygisk_state_partial">Partially injected</string>
+    <string name="nekozygisk_state_starting">Starting</string>
+    <string name="nekozygisk_state_failed">Injection failed</string>
+    <string name="nekozygisk_state_unverified">Unverified</string>
+    <string name="nekozygisk_state_stepped_aside">Stepped aside for an external provider</string>
+    <string name="nekozygisk_external_providers">External provider active: %1$s</string>
+    <string name="nekozygisk_recover_action">Recover NekoZygisk</string>
+    <string name="nekozygisk_recover_summary">Install the engine if missing, clear the failure latch, and retry on the next boot.</string>
+    <string name="nekozygisk_recover_done">NekoZygisk recovery scheduled for the next boot</string>
+    <string name="nekozygisk_next_boot_hint">The switch selects whether injection is attempted on the next boot.</string>
 </resources>

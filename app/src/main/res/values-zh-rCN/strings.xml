@@ -367,17 +367,17 @@
     <string name="webui_download_complete">已下载 %1$s</string>
     <string name="webui_download_failed">下载失败：%1$s</string>
 
-    <string name="zygisk_title">内置 Zygisk</string>
-    <string name="zygisk_state_current">当前状态：%1$s</string>
-    <string name="zygisk_state_injected">已注入</string>
-    <string name="zygisk_state_partial">部分注入</string>
-    <string name="zygisk_state_starting">正在启动</string>
-    <string name="zygisk_state_failed">注入失败</string>
-    <string name="zygisk_state_unverified">未验证</string>
-    <string name="zygisk_state_stepped_aside">已让位给外部提供者</string>
-    <string name="zygisk_external_providers">外部提供者生效中：%1$s</string>
-    <string name="zygisk_recover_action">恢复 Zygisk</string>
-    <string name="zygisk_recover_summary">引擎缺失时安装引擎，清除启动失败锁存，并在下次启动重试。</string>
-    <string name="zygisk_recover_done">已安排下次启动恢复 Zygisk</string>
-    <string name="zygisk_next_boot_hint">开关表示下次启动是否尝试注入。</string>
+    <string name="nekozygisk_title">NekoZygisk</string>
+    <string name="nekozygisk_state_current">当前状态：%1$s</string>
+    <string name="nekozygisk_state_injected">已注入</string>
+    <string name="nekozygisk_state_partial">部分注入</string>
+    <string name="nekozygisk_state_starting">正在启动</string>
+    <string name="nekozygisk_state_failed">注入失败</string>
+    <string name="nekozygisk_state_unverified">未验证</string>
+    <string name="nekozygisk_state_stepped_aside">已让位给外部提供者</string>
+    <string name="nekozygisk_external_providers">外部提供者生效中：%1$s</string>
+    <string name="nekozygisk_recover_action">恢复 NekoZygisk</string>
+    <string name="nekozygisk_recover_summary">引擎缺失时安装引擎，清除启动失败锁存，并在下次启动重试。</string>
+    <string name="nekozygisk_recover_done">已安排下次启动恢复 NekoZygisk</string>
+    <string name="nekozygisk_next_boot_hint">开关表示下次启动是否尝试注入。</string>
 </resources>

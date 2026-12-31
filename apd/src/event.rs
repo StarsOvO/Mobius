@@ -209,8 +209,8 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     run_stage("post-mount", superkey.clone(), true);
 
     #[cfg(target_os = "android")]
-    if let Err(e) = crate::zygisk::post_fs_data(safe_mode) {
-        warn!("FolkZygisk startup skipped/failed: {e:#}");
+    if let Err(e) = crate::nekozygisk::post_fs_data(safe_mode) {
+        warn!("NekoZygisk startup skipped/failed: {e:#}");
     }
 
     env::set_current_dir("/").with_context(|| "failed to chdir to /")?;
@@ -254,8 +254,8 @@ pub fn on_services(superkey: Option<String>) -> Result<()> {
     info!("on_services triggered!");
     let safe_mode = utils::is_safe_mode(superkey.clone());
     #[cfg(target_os = "android")]
-    if let Err(e) = crate::zygisk::services(safe_mode) {
-        warn!("FolkZygisk health check failed: {e:#}");
+    if let Err(e) = crate::nekozygisk::services(safe_mode) {
+        warn!("NekoZygisk health check failed: {e:#}");
     }
     run_stage("service", superkey, false);
 
@@ -289,8 +289,8 @@ pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
 
     let safe_mode = utils::is_safe_mode(superkey.clone());
     #[cfg(target_os = "android")]
-    if let Err(e) = crate::zygisk::boot_completed(safe_mode) {
-        warn!("FolkZygisk boot receipt failed: {e:#}");
+    if let Err(e) = crate::nekozygisk::boot_completed(safe_mode) {
+        warn!("NekoZygisk boot receipt failed: {e:#}");
     }
     run_stage("boot-completed", superkey, false);
 
@@ -380,8 +380,8 @@ pub fn soft_reboot(superkey: Option<String>) -> Result<()> {
     }
 
     #[cfg(target_os = "android")]
-    if let Err(e) = crate::zygisk::prepare_soft_reboot() {
-        warn!("FolkZygisk could not prepare for a new userspace cycle: {e:#}");
+    if let Err(e) = crate::nekozygisk::prepare_soft_reboot() {
+        warn!("NekoZygisk could not prepare for a new userspace cycle: {e:#}");
     }
 
     info!("stop");

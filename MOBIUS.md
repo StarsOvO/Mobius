@@ -3,35 +3,36 @@
 Mobius 是基于 APatch 11307 的二次开发：
 
 - 删除 APatch 自制 UI 与 Miuix，界面改用 APatch 11282 的 Material3 UI；
-- 内置 FolkZygisk（来自 FinaSU 的 ReZygisk 改造），由 `apd` 管理启动；
+- 内置 **NekoZygisk**（参考 FinaSU / ReZygisk 实现的内置注入引擎），由 `apd` 管理启动；
 - 应用显示名为 **Mobius**，applicationId 为 `me.stars01.mobius`。
 
-## 内置 Zygisk
+## 内置 Zygisk（NekoZygisk）
 
-引擎源码位于 `apd/folkzygisk`，构建产物以内容寻址方式嵌入 `apd`。
+引擎源码位于 `apd/nekozygisk_engine`（ReZygisk 派生，运行时路径与包名已适配 Mobius），
+构建产物经 `scripts/build-nekozygisk.sh` 暂存到 `apd/nekozygisk_assets` 后，以内容寻址方式嵌入 `apd`。
 
 运行路径：
 
 | 用途 | 路径 |
 | --- | --- |
-| 下次启动开关 | `/data/adb/ap/zygisk.json` |
-| 引擎根目录 | `/data/adb/ap/bin/folkzygisk` |
-| 当前启动状态 | `/data/adb/ap/.zygisk/state.json` |
-| 启动保护 | `/data/adb/ap/zygisk-boot.json` |
+| 下次启动开关 | `/data/adb/ap/nekozygisk.json` |
+| 引擎根目录 | `/data/adb/ap/bin/nekozygisk` |
+| 当前启动状态 | `/data/adb/ap/nekozygisk/state.json` |
+| 启动保护 | `/data/adb/ap/nekozygisk-boot.json` |
 | 启动周期 | `/data/adb/ap/startup_epoch.json` |
 
 `apd` 新增命令：
 
 ```sh
-apd zygisk status [--json]
-apd zygisk enable
-apd zygisk disable
-apd zygisk reset-failures
-apd zygisk recover
-apd zygisk install-engine
+apd nekozygisk status [--json]
+apd nekozygisk enable
+apd nekozygisk disable
+apd nekozygisk reset-failures
+apd nekozygisk recover
+apd nekozygisk install-engine
 ```
 
-语义与 FinaSU 的 FolkZygisk 集成一致：
+控制层语义（参考 FinaSU 的 Zygisk 控制层实现）：
 
 - 开关控制“下次启动是否尝试注入”，不代表当前已生效；
 - 外部 Zygisk 提供者（zygisksu、rezygisk 等）活跃时内置引擎自动让位，且不消耗启动尝试；
@@ -40,7 +41,7 @@ apd zygisk install-engine
 - 安全模式与已装 Magisk 时跳过；启动完成时只有验证通过的注入才清除失败计数；
 - 软重启保留 `/data/adb/ap` 下的状态，替换 zygote 后重新验证注入。
 
-管理器“设置 → 内置 Zygisk”显示五态、外部提供者、失败次数、下次启动开关与恢复入口。
+管理器“设置 → NekoZygisk”显示五态（已注入/部分注入/正在启动/注入失败/未验证）、外部提供者、失败次数、下次启动开关与恢复入口。
 
 ## 管理器签名与 KernelPatch 信任
 
@@ -73,7 +74,7 @@ KernelPatch 认定为管理器。
 ## 构建
 
 ```sh
-./scripts/build-zygisk.sh          # 生成并嵌入 FolkZygisk
+./scripts/build-nekozygisk.sh      # 生成并嵌入 NekoZygisk
 ./scripts/build-kpimg.sh           # 可选：从源码重建 kpimg
 # 交叉编译 apd 后放到 app/libs/arm64-v8a/libapd.so
 ./gradlew :app:assembleRelease
