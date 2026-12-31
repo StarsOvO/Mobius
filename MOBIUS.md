@@ -66,7 +66,9 @@ export KEY_PASSWORD=REDACTED
 bash .github/scripts/sign_v2_only.sh app/build/outputs/apk/release
 ```
 
-正式发布前请替换这份开发密钥，并同步更新 `kpimg`/ko 的信任项。
+正式发布前请替换这份开发密钥，并同步更新 `kpimg`/ko 的信任项；如果改用 CI
+secrets 中的其他证书，也必须用该证书重新生成这些内核资产，否则 Mobius 无法被
+KernelPatch 认定为管理器。
 
 ## 构建
 
