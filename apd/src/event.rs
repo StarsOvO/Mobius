@@ -42,6 +42,10 @@ pub fn report_kernel(superkey: Option<String>, event: &str, state: &str) {
 
 pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     utils::umask(0);
+    // Must run before the kernel loads package_config: hide modules write
+    // exclude entries for the manager (unknown package name), and a loaded
+    // exclude silences every manager supercall for the whole boot.
+    crate::package::sanitize_manager_config_line();
     report_kernel(superkey.clone(), "post-fs-data", "before");
     use std::process::Stdio;
     #[cfg(unix)]
@@ -286,6 +290,11 @@ fn run_uid_monitor() {
 
 pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
     info!("on_boot_completed triggered!");
+
+    // Late-writing hide modules may have re-added the manager exclude after
+    // post-fs-data; clean the file again and drop the live kernel entry.
+    crate::package::sanitize_manager_config_line();
+    supercall::clear_manager_exclude(&superkey);
 
     let safe_mode = utils::is_safe_mode(superkey.clone());
     #[cfg(target_os = "android")]

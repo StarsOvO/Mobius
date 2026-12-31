@@ -399,3 +399,23 @@ pub fn init_load_su_path(superkey: &Option<String>) {
         }
     }
 }
+
+/// Actively clear a live su-exclude the kernel may hold for the manager.
+/// Runs as uid 0 (apd), so it passes the supercall gate even while the
+/// manager's own uid is excluded and its supercalls are being dropped.
+pub fn clear_manager_exclude(superkey: &Option<String>) {
+    let key = convert_superkey(superkey)
+        .unwrap_or_else(|| CString::new("su").expect("literal is valid CString"));
+    let uid = match crate::package::manager_uid_from_packages_list() {
+        Some(uid) => uid,
+        None => return,
+    };
+    if uid == 0 {
+        return;
+    }
+    let rc = sc_set_ap_mod_exclude(&key, uid as i64, 0);
+    info!(
+        "[clear_manager_exclude] uid={} cleared su-exclude: rc={}",
+        uid, rc
+    );
+}

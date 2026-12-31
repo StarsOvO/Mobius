@@ -346,8 +346,21 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
                 return false
             }
             // Drop the live kernel exclude as well; apd (uid 0) can supercall
-            // even while our uid is excluded. Older apd builds lack this
-            // command, in which case the fix lands on the next reboot.
+            // even while our uid is excluded. Older on-device apd builds lack
+            // the reload-config command, so refresh apd itself first - the
+            // manager normally only does this behind a user-confirmed update.
+            runCatching {
+                val mgv = Version.getManagerVersion().second
+                if (Version.installedApdVInt != mgv.toInt()) {
+                    val nativeDir = apApp.applicationInfo.nativeLibraryDir
+                    shell.newJob().add(
+                        "cp -f $nativeDir/libapd.so ${APApplication.APD_PATH}",
+                        "chmod +x ${APApplication.APD_PATH}",
+                        "restorecon ${APApplication.APD_PATH}",
+                    ).exec()
+                    Log.i(TAG, "self-heal: apd refreshed to $mgv")
+                }
+            }
             val reload = runCatching {
                 rootShellForResult("${APApplication.APD_PATH} reload-config")
             }.getOrNull()

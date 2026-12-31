@@ -351,3 +351,56 @@ pub fn manager_uid_from_packages_list() -> Option<u32> {
     }
     None
 }
+
+/// Strip any package_config entry for the manager itself.
+///
+/// Hide modules write "me.stars01.mobius,1,0,..." exclude lines (the renamed
+/// package is not in their known-manager lists). The kernel's supercall hook
+/// drops excluded callers BEFORE the trusted-manager check, so a single line
+/// in this file bricks the whole manager. Call this before the post-fs-data
+/// event is reported so the kernel loads a clean config, and on
+/// boot-completed to catch late writers.
+pub fn sanitize_manager_config_line() -> bool {
+    let path = Path::new("/data/adb/ap/package_config");
+    let content = match std::fs::read_to_string(path) {
+        Ok(content) => content,
+        Err(_) => return false,
+    };
+    let mut changed = false;
+    let mut kept: Vec<&str> = Vec::new();
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed
+            .split(',')
+            .next()
+            .map(|pkg| pkg == crate::late_load::DEFAULT_PACKAGE)
+            .unwrap_or(false)
+        {
+            warn!(
+                "[sanitize_manager_config_line] dropping manager entry: {}",
+                trimmed
+            );
+            changed = true;
+            continue;
+        }
+        kept.push(line);
+    }
+    if !changed {
+        return false;
+    }
+    let mut out = String::new();
+    for line in kept {
+        out.push_str(line);
+        out.push('\n');
+    }
+    match std::fs::write(path, out) {
+        Ok(_) => {
+            info!("[sanitize_manager_config_line] package_config cleaned");
+            true
+        }
+        Err(e) => {
+            warn!("[sanitize_manager_config_line] write failed: {e}");
+            false
+        }
+    }
+}
