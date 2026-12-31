@@ -425,4 +425,13 @@
     <string name="settings_mirror_add_confirm">保存</string>
     <string name="settings_mirror_remove">移除</string>
     <string name="settings_mirror_note">镜像存活期不稳定，使用前先测速；所有镜像仅用于拉取公开资源。</string>
+    <string name="su_exclude_all">一键排除所有应用</string>
+    <string name="su_exclude_all_confirm">将撤销 Root 并把列表中所有应用加入 su 排除，确定继续吗？</string>
+    <string name="su_unexclude_all">一键取消所有排除</string>
+    <string name="su_unexclude_all_confirm">将清除列表中所有应用的 su 排除标记，之前授予的权限可能需要重新开启，确定继续吗？</string>
+    <string name="online_type_kpm">KPM</string>
+    <string name="online_type_meta">Meta</string>
+    <string name="online_type_zygisk">Zygisk</string>
+    <string name="online_type_apm">APM</string>
+    <string name="online_source_label">仓库源：%1$s</string>
 </resources>

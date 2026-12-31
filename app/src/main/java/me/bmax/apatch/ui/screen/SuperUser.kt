@@ -18,14 +18,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,7 +56,9 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
+import me.bmax.apatch.ui.component.ConfirmResult
 import me.bmax.apatch.ui.component.ProvideMenuShape
+import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.SwitchItem
 import me.bmax.apatch.ui.component.pinnedScrollBehavior
@@ -70,6 +72,11 @@ fun SuperUserScreen() {
     val viewModel = viewModel<SuperUserViewModel>()
     val scrollBehavior = pinnedScrollBehavior()
     val scope = rememberCoroutineScope()
+    val confirmDialog = rememberConfirmDialog()
+    val excludeAllText = stringResource(R.string.su_exclude_all)
+    val excludeAllConfirmText = stringResource(R.string.su_exclude_all_confirm)
+    val unexcludeAllText = stringResource(R.string.su_unexclude_all)
+    val unexcludeAllConfirmText = stringResource(R.string.su_unexclude_all_confirm)
 
     LaunchedEffect(Unit) {
         if (viewModel.appList.isEmpty()) {
@@ -119,6 +126,45 @@ fun SuperUserScreen() {
                                     viewModel.showSystemApps = !viewModel.showSystemApps
                                     showDropdown = false
                                 })
+
+                                HorizontalDivider()
+
+                                // Batch exclude / un-exclude for every listed
+                                // app: hide-root style "deny all, then grant
+                                // selectively". Confirmed first - this flips
+                                // a lot of switches at once.
+                                DropdownMenuItem(
+                                    leadingIcon = { Icon(Icons.Filled.Block, null) },
+                                    text = { Text(excludeAllText) },
+                                    onClick = {
+                                        showDropdown = false
+                                        scope.launch {
+                                            val confirmed = confirmDialog.awaitConfirm(
+                                                title = excludeAllText,
+                                                content = excludeAllConfirmText,
+                                                confirm = excludeAllText,
+                                            )
+                                            if (confirmed == ConfirmResult.Confirmed) {
+                                                viewModel.setAllExcluded(true)
+                                            }
+                                        }
+                                    })
+                                DropdownMenuItem(
+                                    leadingIcon = { Icon(Icons.Filled.CheckCircle, null) },
+                                    text = { Text(unexcludeAllText) },
+                                    onClick = {
+                                        showDropdown = false
+                                        scope.launch {
+                                            val confirmed = confirmDialog.awaitConfirm(
+                                                title = unexcludeAllText,
+                                                content = unexcludeAllConfirmText,
+                                                confirm = unexcludeAllText,
+                                            )
+                                            if (confirmed == ConfirmResult.Confirmed) {
+                                                viewModel.setAllExcluded(false)
+                                            }
+                                        }
+                                    })
                             }
                         }
                     }
@@ -195,27 +241,28 @@ private fun AppItem(
             }
         },
         trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // One-tap exclude / un-exclude: the "deny" flag lives beside
-                // the grant switch so it can be flipped without opening the
-                // profile editor (which used to hide it behind !rootGranted).
-                val excludeLabel = stringResource(
-                    if (excluded) R.string.su_pkg_unexclude
-                    else R.string.su_pkg_exclude
-                )
-                IconButton(onClick = { viewModel.setExcluded(app, !excluded) }) {
-                    Icon(
-                        imageVector = if (excluded) Icons.Filled.Block else Icons.Outlined.Block,
-                        contentDescription = excludeLabel,
-                        tint = if (excluded) MaterialTheme.colorScheme.error else LocalContentColor.current,
-                    )
-                }
-                Switch(checked = rootGranted, onCheckedChange = {
-                    viewModel.setRootGranted(app, it)
-                })
-            }
+            Switch(checked = rootGranted, onCheckedChange = {
+                viewModel.setRootGranted(app, it)
+            })
         },
     )
+
+    AnimatedVisibility(
+        visible = showEditProfile && !rootGranted,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+    ) {
+        SwitchItem(
+            icon = Icons.Filled.Security,
+            title = stringResource(id = R.string.su_pkg_excluded_setting_title),
+            summary = stringResource(id = R.string.su_pkg_excluded_setting_summary),
+            checked = excluded,
+            onCheckedChange = {
+                viewModel.setExcluded(app, it)
+            },
+        )
+    }
 
 }
 

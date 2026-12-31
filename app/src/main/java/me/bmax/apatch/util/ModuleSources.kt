@@ -27,6 +27,7 @@ data class StaticModule(
     val downloadUrl: String,
     val stars: Int,
     val zygisk: Boolean,
+    val metamodule: Boolean,
 ) {
     val canInstall: Boolean get() = downloadUrl.isNotBlank()
 }
@@ -160,7 +161,21 @@ object ModuleSources {
     }
 
     fun parseStaticModules(body: String): List<StaticModule> = runCatching {
-        val root = JSONObject(body).optJSONArray("modules") ?: JSONArray(body)
+        // The document may be a bare array (ShizuSU-Modules) or an object
+        // wrapping the array under `modules` / `data` (Magisk-style repos).
+        // JSONObject() THROWS on an array body, so the shape must be decided
+        // on the first non-whitespace character before any parsing.
+        val trimmed = body.trimStart()
+        val root: JSONArray = when {
+            trimmed.startsWith("[") -> JSONArray(trimmed)
+            else -> {
+                val obj = JSONObject(trimmed)
+                obj.optJSONArray("modules")
+                    ?: obj.optJSONArray("data")
+                    ?: obj.optJSONArray("items")
+                    ?: JSONArray()
+            }
+        }
         (0 until root.length()).mapNotNull { item -> root.optJSONObject(item)?.toStaticModule() }
     }.onFailure { Log.w(TAG, "failed to parse module catalogue", it) }.getOrDefault(emptyList())
 
@@ -190,6 +205,7 @@ object ModuleSources {
             downloadUrl = release?.optString("downloadUrl") ?: optString("zipUrl"),
             stars = optInt("stargazerCount", 0),
             zygisk = optBoolean("zygisk", false),
+            metamodule = optBoolean("metamodule", false),
         )
     }
 }

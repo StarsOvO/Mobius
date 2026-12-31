@@ -23,6 +23,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -234,21 +235,6 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
                     }
                     ProvideMenuShape(RoundedCornerShape(10.dp)) {
                         DropdownMenu(expanded = showDropdown, onDismissRequest = { showDropdown = false }) {
-                            ModuleSources.sources().forEach { source ->
-                                DropdownMenuItem(
-                                    text = { Text(source.name) },
-                                    trailingIcon = {
-                                        if (source.id == viewModel.sourceId) {
-                                            Icon(Icons.Filled.Check, contentDescription = null)
-                                        }
-                                    },
-                                    onClick = {
-                                        viewModel.onSourceChange(source.id)
-                                        showDropdown = false
-                                    },
-                                )
-                            }
-                            HorizontalDivider()
                             DropdownMenuItem(text = {
                                 Text(stringResource(R.string.online_manage_sources))
                             }, onClick = {
@@ -275,6 +261,61 @@ fun OnlineModuleScreen(navigator: DestinationsNavigator, kpmOnly: Boolean) {
                         selected = viewModel.category == category,
                         onClick = { viewModel.onCategoryChange(category) },
                         label = { Text(stringResource(category.labelRes)) },
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Source picker lives at the top of the page, not buried in a
+                // menu: which catalogue is shown must be visible at a glance.
+                var showSourceMenu by remember { mutableStateOf(false) }
+                var showManage by remember { mutableStateOf(false) }
+                Box {
+                    FilterChip(
+                        selected = true,
+                        onClick = { showSourceMenu = true },
+                        label = {
+                            Text(
+                                stringResource(R.string.online_source_label)
+                                    .format(viewModel.sourceName)
+                            )
+                        },
+                        trailingIcon = {
+                            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                        },
+                    )
+                    ProvideMenuShape(RoundedCornerShape(10.dp)) {
+                        DropdownMenu(
+                            expanded = showSourceMenu,
+                            onDismissRequest = { showSourceMenu = false },
+                        ) {
+                            ModuleSources.sources().forEach { source ->
+                                DropdownMenuItem(
+                                    text = { Text(source.name) },
+                                    trailingIcon = {
+                                        if (source.id == viewModel.sourceId) {
+                                            Icon(Icons.Filled.Check, contentDescription = null)
+                                        }
+                                    },
+                                    onClick = {
+                                        viewModel.onSourceChange(source.id)
+                                        showSourceMenu = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                TextButton(onClick = { showManage = true }) {
+                    Text(stringResource(R.string.online_manage_sources))
+                }
+                if (showManage) {
+                    RepoManageDialog(
+                        activeId = viewModel.sourceId,
+                        onDismiss = { showManage = false },
+                        onChanged = { viewModel.onSourcesChanged() },
                     )
                 }
             }
@@ -435,14 +476,14 @@ private fun OnlineModuleItem(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        if (module.kpm) {
+                        module.typeTags.forEach { tag ->
                             Spacer(Modifier.width(6.dp))
                             Surface(
                                 shape = RoundedCornerShape(4.dp),
                                 color = MaterialTheme.colorScheme.tertiary,
                             ) {
                                 Text(
-                                    text = stringResource(R.string.online_filter_kpm),
+                                    text = stringResource(tag),
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                                     color = MaterialTheme.colorScheme.onTertiary,

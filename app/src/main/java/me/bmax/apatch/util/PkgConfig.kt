@@ -181,4 +181,48 @@ object PkgConfig {
             }
         }
     }
+
+
+    /**
+     * One-shot exclude / un-exclude for every app in [targets] (pkg -> uid):
+     * a single package_config rewrite plus the kernel calls, instead of N
+     * full rewrite rounds. Excluding revokes root first; un-excluding only
+     * clears the flag and keeps whatever grant state the entry still has.
+     */
+    fun batchSetExcluded(targets: Map<String, Int>, exclude: Boolean) {
+        if (targets.isEmpty()) return
+        thread {
+            synchronized(PkgConfig.javaClass) {
+                if (!Natives.su()) {
+                    Log.e(TAG, "su failed, abort batch exclude")
+                    return@thread
+                }
+                withConfigLock {
+                    val configs = readConfigs()
+                    targets.forEach { (pkg, uid) ->
+                        // The manager is never written into the config (its
+                        // authorization is the kernel signature path).
+                        if (pkg == apApp.packageName) return@forEach
+                        if (exclude) {
+                            configs[uid] = Config(
+                                pkg, 1, 0,
+                                Natives.Profile(uid, 0, APApplication.DEFAULT_SCONTEXT),
+                            )
+                            Natives.revokeSu(uid)
+                            Natives.setUidExclude(uid, 1)
+                        } else {
+                            val existing = configs[uid]
+                            if (existing != null) {
+                                existing.exclude = 0
+                                if (existing.isDefault()) configs.remove(uid)
+                            }
+                            Natives.setUidExclude(uid, 0)
+                        }
+                    }
+                    writeConfigs(configs)
+                    Log.i(TAG, "batch exclude=${exclude} for ${targets.size} apps")
+                }
+            }
+        }
+    }
 }

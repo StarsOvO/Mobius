@@ -15,6 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import me.bmax.apatch.R
 import me.bmax.apatch.util.GitHubMirror
 import me.bmax.apatch.util.InstalledModule
 import me.bmax.apatch.util.ModuleRepo
@@ -48,6 +49,8 @@ data class OnlineModule(
     val doc: ModuleRepo.RepoModuleDoc? = null,
     val installedModule: InstalledModule? = null,
     val updateAvailable: Boolean = false,
+    /** Static-source extras that have no official-repo equivalent. */
+    val zygiskModule: Boolean = false,
 ) {
     val id: String get() = repo.id
     val kpm: Boolean get() = repo.kpm
@@ -61,6 +64,18 @@ data class OnlineModule(
         get() = doc?.summaryText()?.takeIf { it.isNotBlank() } ?: repo.description
     val downloadUrl: String get() = doc?.downloadUrl.orEmpty()
     val canInstall: Boolean get() = downloadUrl.isNotBlank()
+
+    /**
+     * Kind badges for the list row, most specific first: KPM, Meta module,
+     * Zygisk-bearing module, plain APM. A module may carry several.
+     */
+    val typeTags: List<Int>
+        get() = buildList {
+            if (kpm) add(R.string.online_type_kpm)
+            if (doc?.metamodule == true) add(R.string.online_type_meta)
+            if (zygiskModule) add(R.string.online_type_zygisk)
+            if (!kpm) add(R.string.online_type_apm)
+        }
 }
 
 /**
@@ -237,6 +252,7 @@ class OnlineModuleViewModel : ViewModel() {
                 description = static.description,
                 author = static.author,
             ),
+            zygiskModule = static.zygisk,
             doc = ModuleRepo.RepoModuleDoc(
                 moduleId = static.id,
                 name = static.name,
@@ -244,7 +260,7 @@ class OnlineModuleViewModel : ViewModel() {
                 versionCode = static.versionCode.toInt(),
                 license = "",
                 authors = if (static.author.isBlank()) emptyList() else listOf(static.author),
-                metamodule = false,
+                metamodule = static.metamodule,
                 sourceUrl = "",
                 downloadUrl = static.downloadUrl,
                 summary = mapOf("en" to static.description),

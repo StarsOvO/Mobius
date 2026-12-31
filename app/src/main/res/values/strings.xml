@@ -460,4 +460,13 @@
     <string name="settings_mirror_add_confirm">Save</string>
     <string name="settings_mirror_remove">Remove</string>
     <string name="settings_mirror_note">Mirrors go stale quickly; test before relying on one. Only public resources are ever fetched through them.</string>
+    <string name="su_exclude_all">Exclude all apps</string>
+    <string name="su_exclude_all_confirm">This revokes root and excludes every listed app from su. Continue?</string>
+    <string name="su_unexclude_all">Remove all su exclusions</string>
+    <string name="su_unexclude_all_confirm">This clears the su exclusion flag of every listed app. Apps that had root may need to be granted again. Continue?</string>
+    <string name="online_type_kpm">KPM</string>
+    <string name="online_type_meta">Meta</string>
+    <string name="online_type_zygisk">Zygisk</string>
+    <string name="online_type_apm">APM</string>
+    <string name="online_source_label">Source: %1$s</string>
 </resources>

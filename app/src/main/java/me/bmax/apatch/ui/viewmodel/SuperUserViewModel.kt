@@ -15,8 +15,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.bmax.apatch.APApplication
@@ -249,5 +251,25 @@ class SuperUserViewModel : ViewModel() {
         PkgConfig.changeConfig(newConfig)
         Natives.setUidExclude(app.uid, newConfig.exclude)
         updateAppConfig(app, newConfig)
+    }
+
+    /**
+     * One-tap exclude / un-exclude for every listed app at once (hide-root
+     * style: deny everything, then grant selectively). The config write and
+     * the kernel calls run as one batch; the list is re-read afterwards so
+     * the switches show the real kernel/file state again.
+     */
+    fun setAllExcluded(excluded: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val targets = synchronized(appsLock) { apps }
+                .filter { it.packageName != apApp.packageName }
+                .associate { it.packageName to it.uid }
+            if (targets.isEmpty()) return@launch
+            PkgConfig.batchSetExcluded(targets, excluded)
+            withContext(Dispatchers.Main) {
+                isRefreshing = true
+                fetchAppList()
+            }
+        }
     }
 }
