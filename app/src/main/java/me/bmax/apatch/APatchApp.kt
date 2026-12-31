@@ -404,9 +404,27 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler {
         sharedPreferences = getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
         superKey = resolveSuperKey()
         if (!Natives.nativeReady(superKey)) {
-            // Signature auth rejected: a package_config exclude for our own uid
-            // is the only survivable cause (kernel patched, trusted refresh ok).
-            thread(name = "mobius-self-heal") { runCatching { healSelfExcluded() } }
+            // First nativeReady can lose a race against the kernel's trusted-
+            // manager refresh (which reads packages.xml from a fork hook) and
+            // report "not installed" until the app is fully restarted. Retry
+            // for a few seconds before falling back to the exclude self-heal.
+            thread(name = "mobius-auth-retry") {
+                var ready = false
+                repeat(8) {
+                    if (Natives.nativeReady(superKey)) {
+                        ready = true
+                        return@repeat
+                    }
+                    Thread.sleep(500)
+                }
+                if (ready) {
+                    superKey = superKey // re-run the state machine now that auth works
+                } else {
+                    // Signature auth still rejected: a package_config exclude
+                    // for our own uid is the surviving cause.
+                    runCatching { healSelfExcluded() }
+                }
+            }
         }
 
         okhttpClient =

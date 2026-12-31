@@ -55,10 +55,15 @@ private fun parseNekoZygiskStatus(raw: String): NekoZygiskStatus? = runCatching 
         enabled = json.optBoolean("enabled", false),
         engineAvailable = json.optBoolean("engine_available", false),
         externalProviders = external,
-        injectionState = json.optString("injection_state", "unverified"),
+        // Android's org.json turns an explicit JSON null into the literal
+        // string "null" through optString; strip it everywhere or the UI
+        // prints "null" verbatim (seen in the settings summary).
+        injectionState = json.optString("injection_state", "unverified")
+            .takeUnless { it.isEmpty() || it == "null" } ?: "unverified",
         startupFailures = json.optInt("startup_failures", 0),
         startupBlocked = json.optBoolean("startup_blocked", false),
-        startupFailureCode = json.optString("startup_failure_code", "").ifBlank { null },
+        startupFailureCode = json.optString("startup_failure_code", "")
+            .takeUnless { it.isEmpty() || it == "null" },
     )
 }.getOrNull()
 

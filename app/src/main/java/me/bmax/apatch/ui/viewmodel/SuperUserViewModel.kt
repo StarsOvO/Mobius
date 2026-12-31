@@ -263,6 +263,11 @@ class SuperUserViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val targets = synchronized(appsLock) { apps }
                 .filter { it.packageName != apApp.packageName }
+                // Excluding must never strip root from an already-granted app
+                // (that is what the per-app switch is for); un-excluding must
+                // never hand out permissions either, so it only touches apps
+                // that actually carry the exclude flag.
+                .filter { if (excluded) it.config.allow == 0 else it.config.exclude == 1 }
                 .associate { it.packageName to it.uid }
             if (targets.isEmpty()) return@launch
             PkgConfig.batchSetExcluded(targets, excluded)

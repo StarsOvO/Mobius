@@ -203,7 +203,10 @@ object PkgConfig {
                         // The manager is never written into the config (its
                         // authorization is the kernel signature path).
                         if (pkg == apApp.packageName) return@forEach
+                        val existing = configs[uid]
                         if (exclude) {
+                            // Never revoke root from an already-granted app.
+                            if (existing != null && existing.allow == 1) return@forEach
                             configs[uid] = Config(
                                 pkg, 1, 0,
                                 Natives.Profile(uid, 0, APApplication.DEFAULT_SCONTEXT),
@@ -211,7 +214,8 @@ object PkgConfig {
                             Natives.revokeSu(uid)
                             Natives.setUidExclude(uid, 1)
                         } else {
-                            val existing = configs[uid]
+                            // Clearing the exclusion never grants anything:
+                            // only flip the flag off, keep allow as it is.
                             if (existing != null) {
                                 existing.exclude = 0
                                 if (existing.isDefault()) configs.remove(uid)

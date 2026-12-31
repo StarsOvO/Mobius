@@ -138,9 +138,13 @@ class MainActivity : AppCompatActivity() {
 
                     override val popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition =
                         {
-                            // If returning from a detail page (not a bottom navigation page), scale down and fade out
+                            // If returning from a detail page (not a bottom
+                            // navigation page), slide back out to the right -
+                            // the symmetric counterpart of popEnter. A scale-
+                            // down here made the old page visibly shrink in
+                            // place before disappearing.
                             if (initialState.destination.route !in bottomBarRoutes) {
-                                scaleOut(targetScale = 0.9f) + fadeOut()
+                                slideOutHorizontally(targetOffsetX = { it }) + fadeOut()
                             } else {
                                 // Otherwise, use default fade out
                                 fadeOut(animationSpec = tween(340))

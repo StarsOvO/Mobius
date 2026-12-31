@@ -169,7 +169,7 @@ private fun sanitizeFileName(name: String): String =
         .ifEmpty { "module.zip" }
 
 fun checkNewVersion(): LatestVersionInfo {
-    val url = "https://api.github.com/repos/bmax121/APatch/releases/latest"
+    val url = "https://api.github.com/repos/StarsOvO/Mobius/releases/latest"
     val defaultValue = LatestVersionInfo()
     val body = kotlinx.coroutines.runBlocking { GitHubMirror.getText(url) } ?: return defaultValue
     return runCatching {
