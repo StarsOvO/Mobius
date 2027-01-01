@@ -51,7 +51,8 @@ KernelPatch 通过 APK v2 签名证书的 SHA-256 摘要识别管理器。包名
 
 仓库内：
 
-- `keystore/mobius-release.jks`：开发签名（alias `mobius`，口令 `REDACTED`）；
+- 签名密钥**不在仓库中**（签名密钥绝不能公开）：本地放在 `keystore/mobius-release.jks`
+  （alias `mobius`），CI 从 `SIGNING_KEY` secret 解码；
 - `app/src/main/assets/kpimg` 与 `*_kernelpatch.ko`：已把原测试管理器项替换为
   `me.stars01.mobius` 与上述证书摘要；
 - `scripts/build-kpimg.sh`：从 KernelPatch 0.14.0 源码构建带信任项的 kpimg；
@@ -61,9 +62,9 @@ KernelPatch 通过 APK v2 签名证书的 SHA-256 摘要识别管理器。包名
 
 ```sh
 export KEYSTORE_FILE=$PWD/keystore/mobius-release.jks
-export KEY_STORE_PASSWORD=REDACTED
+export KEY_STORE_PASSWORD=<本地/CI 密钥口令>
 export KEY_ALIAS=mobius
-export KEY_PASSWORD=REDACTED
+export KEY_PASSWORD=<本地/CI 密钥口令>
 bash .github/scripts/sign_v2_only.sh app/build/outputs/apk/release
 ```
 

@@ -57,7 +57,7 @@ def main() -> int:
     parser.add_argument("--package", default="me.starsovo.mobius")
     parser.add_argument("--keystore", required=True)
     parser.add_argument("--alias", default="mobius")
-    parser.add_argument("--storepass", default="REDACTED")
+    parser.add_argument("--storepass", required=True)
     args = parser.parse_args()
     digest = cert_digest(args.keystore, args.alias, args.storepass)
     for path in args.files:
