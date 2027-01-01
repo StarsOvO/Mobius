@@ -18,3 +18,4 @@ apd/nekozygisk_assets/*
 !apd/nekozygisk_assets/README.md
 keystore/*.jks
 keystore/*.jks.base64.txt
+dist/
