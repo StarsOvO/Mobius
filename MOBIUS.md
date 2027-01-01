@@ -4,7 +4,7 @@ Mobius 是基于 APatch 11307 的二次开发：
 
 - 删除 APatch 自制 UI 与 Miuix，界面改用 APatch 11282 的 Material3 UI；
 - 内置 **NekoZygisk**（参考 FinaSU / ReZygisk 实现的内置注入引擎），由 `apd` 管理启动；
-- 应用显示名为 **Mobius**，applicationId 为 `me.stars01.mobius`。
+- 应用显示名为 **Mobius**，applicationId 为 `me.starsovo.mobius`。
 
 ## 内置 Zygisk（NekoZygisk）
 
@@ -46,7 +46,7 @@ apd nekozygisk install-engine
 ## 管理器签名与 KernelPatch 信任
 
 KernelPatch 通过 APK v2 签名证书的 SHA-256 摘要识别管理器。包名改为
-`me.stars01.mobius` 后，随包的 `kpimg` 与 KMI `kernelpatch.ko` 需要包含对应的
+`me.starsovo.mobius` 后，随包的 `kpimg` 与 KMI `kernelpatch.ko` 需要包含对应的
 信任项，否则管理器无法调用 supercall。
 
 仓库内：
@@ -54,7 +54,7 @@ KernelPatch 通过 APK v2 签名证书的 SHA-256 摘要识别管理器。包名
 - 签名密钥**不在仓库中**（签名密钥绝不能公开）：本地放在 `keystore/mobius-release.jks`
   （alias `mobius`），CI 从 `SIGNING_KEY` secret 解码；
 - `app/src/main/assets/kpimg` 与 `*_kernelpatch.ko`：已把原测试管理器项替换为
-  `me.stars01.mobius` 与上述证书摘要；
+  `me.starsovo.mobius` 与上述证书摘要；
 - `scripts/build-kpimg.sh`：从 KernelPatch 0.14.0 源码构建带信任项的 kpimg；
 - `scripts/patch-kernelpatch-ko.py`：给官方预编译 ko 打补丁。
 
